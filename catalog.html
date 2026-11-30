@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog — Pocket Petals</title>
+  <meta name="description" content="Pocket Petals menyediakan buket bunga ukuran S, M, dan L dengan kustomisasi warna, dominasi bunga, dan ucapan. Small bouquet, big feelings.">
+  <meta name="theme-color" content="#fff5f7">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Font opsional dari Google Fonts; jika offline, CSS otomatis memakai font serif bawaan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <!-- ========== NAVBAR ========== -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="index.html#home" class="logo" aria-label="Pocket Petals — beranda">
+        <span>pocket</span><span>petals<i>_</i></span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navigasi utama">
+        <ul class="nav__list">
+          <li><a href="index.html#home" class="nav__link">Home</a></li>
+          <li><a href="catalog.html" class="nav__link is-active">Catalog</a></li>
+          <li><a href="index.html#about" class="nav__link">About</a></li>
+          <li><a href="index.html#contact" class="nav__link">Contact</a></li>
+        </ul>
+        <a href="catalog.html" class="btn btn--primary btn--sm nav__cta">Shop Now</a>
+      </nav>
+
+      <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cat-hero"><div class="container">
+      <p class="script reveal">Small bouquet, big feelings <span class="heart">&#9825;</span></p>
+      <h1 class="section__title reveal" style="--d:.06s">Katalog, Ukuran &amp; Harga</h1>
+      <p class="section__sub reveal" style="--d:.12s">Pilih buket favoritmu, lalu tentukan ukuran. Harga dihitung dari harga bunga, lalu ditambah kemasan, jasa rangkai, dan totebag pengiriman.</p>
+    </div></section>
+
+    <section class="section" id="ukuran"><div class="container">
+      <div class="section__head section__head--center"><h2 class="section__title reveal">Panduan Ukuran</h2>
+      <p class="section__sub reveal">Perkiraan ukuran, jumlah tangkai, dan harga untuk tiap pilihan.</p></div>
+      <div class="sizes">
+          <div class="size reveal" style="--d:0.0s"><span class="size__tag">S</span><h3>Mini</h3>
+            <ul><li><b>Tinggi</b><span>± 25–30 cm</span></li><li><b>Lebar buket</b><span>± 12–15 cm</span></li><li><b>Isi</b><span>sekitar 5 (4–6)*</span></li><li><b>Estimasi harga</b><span>Rp 17.500 – Rp 34.500</span></li></ul><p>Pas untuk hadiah kecil & ucapan singkat</p></div>
+          <div class="size reveal" style="--d:0.08s"><span class="size__tag">M</span><h3>Sedang</h3>
+            <ul><li><b>Tinggi</b><span>± 35–40 cm</span></li><li><b>Lebar buket</b><span>± 20–25 cm</span></li><li><b>Isi</b><span>sekitar 12 (10–14)*</span></li><li><b>Estimasi harga</b><span>Rp 37.500 – Rp 77.500</span></li></ul><p>Paling serbaguna: ulang tahun, wisuda, anniversary</p></div>
+          <div class="size reveal" style="--d:0.16s"><span class="size__tag">L</span><h3>Jumbo</h3>
+            <ul><li><b>Tinggi</b><span>± 45–50 cm</span></li><li><b>Lebar buket</b><span>± 30–35 cm</span></li><li><b>Isi</b><span>sekitar 25 (21–30)*</span></li><li><b>Estimasi harga</b><span>Rp 73.500 – Rp 157.500</span></li></ul><p>Penuh & megah untuk momen besar</p></div>
+      </div>
+      <p class="note reveal">*Jumlah tangkai untuk bunga standar (aster, krisan, mawar, gerbera). Bunga besar dipakai lebih sedikit: matahari sekitar 1 / 3 / 6 tangkai dan hortensia sekitar 2 / 4 / 8 tangkai (Mini / Sedang / Jumbo). Ukuran dan isi bisa sedikit berbeda tergantung stok bunga.</p>
+    </div></section>
+
+    <section class="section best" id="katalog"><div class="container">
+      <div class="section__head"><div><h2 class="section__title reveal">Pilih Buketmu</h2>
+      <p class="section__sub reveal">Klik Mini, Sedang, atau Jumbo untuk melihat kisaran harga dan jumlah tangkainya.</p></div>
+      <div class="seg reveal" role="group" aria-label="Pilih ukuran">
+        <button type="button" class="seg__btn is-on" data-size="-1">Reset</button>
+        <button type="button" class="seg__btn" data-size="0">Mini</button>
+        <button type="button" class="seg__btn" data-size="1">Sedang</button>
+        <button type="button" class="seg__btn" data-size="2">Jumbo</button></div></div>
+      <div class="grid grid--cat">
+          <article class="card pcard" data-info="[{&quot;p&quot;: [21500, 26500], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [47500, 58000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [95500, 118500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/aster-5.jpg" alt="Buket Asteria: aster segar dalam kertas koran" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Asteria</h3><p class="card__size">Aster</p>
+              <p class="pcard__desc">Aster segar dalam kertas koran.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Asteria"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [21500, 26500], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [47500, 58000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [95500, 118500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/aster-3.jpg" alt="Buket Asteria Mix: aster & krisan warna-warni" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Asteria Mix</h3><p class="card__size">Aster · Krisan</p>
+              <p class="pcard__desc">Aster & krisan warna-warni.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Asteria Mix"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [20500, 25000], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [45000, 54000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [89500, 110000], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/aster-2.jpg" alt="Buket Chrysa Mix: krisan, aster, dan pikok" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Chrysa Mix</h3><p class="card__size">Krisan · Aster · Pikok</p>
+              <p class="pcard__desc">Krisan, aster, dan pikok.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Chrysa Mix"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [21500, 26500], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [47500, 58000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [95500, 118500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/aster-6.jpg" alt="Buket Blush Medley: dominasi pink lembut" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Blush Medley</h3><p class="card__size">Aster · Krisan</p>
+              <p class="pcard__desc">Dominasi pink lembut.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Blush Medley"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [21500, 26500], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [47500, 58000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [95500, 118500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/aster-7.jpg" alt="Buket Petite Blanc: krisan nuansa cerah" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Petite Blanc</h3><p class="card__size">Krisan</p>
+              <p class="pcard__desc">Krisan nuansa cerah.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Petite Blanc"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [20000, 24000], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [43500, 52000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [86500, 105500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/mawar-2.jpg" alt="Buket Rosalia Blanc: mawar putih elegan" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Rosalia Blanc</h3><p class="card__size">Mawar Grade A</p>
+              <p class="pcard__desc">Mawar putih elegan.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Rosalia Blanc"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [20000, 24000], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [43500, 52000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [86500, 105500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/mawar-3.jpg" alt="Buket Rosalia Rouge: mawar merah romantis" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Rosalia Rouge</h3><p class="card__size">Mawar Grade A</p>
+              <p class="pcard__desc">Mawar merah romantis.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Rosalia Rouge"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [15500, 20000], &quot;s&quot;: [1, 2], &quot;m&quot;: 2}, {&quot;p&quot;: [35000, 39000], &quot;s&quot;: [3, 4], &quot;m&quot;: 4}, {&quot;p&quot;: [67000, 80000], &quot;s&quot;: [6, 9], &quot;m&quot;: 8}]">
+            <div class="card__img"><img src="assets/img/flowers/hortensia-2.jpg" alt="Buket Hydrella: hortensia biru yang lembut" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Hydrella</h3><p class="card__size">Hortensia Lokal</p>
+              <p class="pcard__desc">Hortensia biru yang lembut.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Hydrella"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [19000, 21500], &quot;s&quot;: [3, 4], &quot;m&quot;: 3}, {&quot;p&quot;: [40500, 45500], &quot;s&quot;: [7, 9], &quot;m&quot;: 8}, {&quot;p&quot;: [78000, 94000], &quot;s&quot;: [14, 20], &quot;m&quot;: 16}]">
+            <div class="card__img"><img src="assets/img/flowers/hortensia-1.jpg" alt="Buket Hydrella Rosé: hortensia & mawar krem" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Hydrella Rosé</h3><p class="card__size">Hortensia Lokal · Mawar Grade A</p>
+              <p class="pcard__desc">Hortensia & mawar krem.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Hydrella Rosé"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [28500, 45500], &quot;s&quot;: [1, 2], &quot;m&quot;: 1}, {&quot;p&quot;: [73500, 90500], &quot;s&quot;: [3, 4], &quot;m&quot;: 3}, {&quot;p&quot;: [127000, 178500], &quot;s&quot;: [5, 8], &quot;m&quot;: 6}]">
+            <div class="card__img"><img src="assets/img/flowers/matahari-1.jpg" alt="Buket Helia: bunga matahari ceria" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Helia</h3><p class="card__size">Matahari Lokal</p>
+              <p class="pcard__desc">Bunga matahari ceria.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Helia"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [22500, 28500], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [50500, 62000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [101500, 127000], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/gerbera-2.jpg" alt="Buket Gerbella: gerbera pink manis" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Gerbella</h3><p class="card__size">Gerbera</p>
+              <p class="pcard__desc">Gerbera pink manis.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Gerbella"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [30000, 39000], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [68500, 87000], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [139000, 180500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/aster-4.jpg" alt="Buket Lavenza Mix: statice ungu & baby breath" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Lavenza Mix</h3><p class="card__size">Statice · Baby breath</p>
+              <p class="pcard__desc">Statice ungu & baby breath.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Lavenza Mix"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+          <article class="card pcard" data-info="[{&quot;p&quot;: [22000, 27000], &quot;s&quot;: [4, 6], &quot;m&quot;: 5}, {&quot;p&quot;: [48500, 59500], &quot;s&quot;: [10, 14], &quot;m&quot;: 12}, {&quot;p&quot;: [97500, 121500], &quot;s&quot;: [21, 30], &quot;m&quot;: 25}]">
+            <div class="card__img"><img src="assets/img/flowers/gerbera-1.jpg" alt="Buket Pocket Garden: gerbera, krisan, dan aster" loading="lazy" width="620" height="800"></div>
+            <div class="card__body"><div class="pcard__main">
+              <h3>Pocket Garden</h3><p class="card__size">Gerbera · Krisan · Aster</p>
+              <p class="pcard__desc">Gerbera, krisan, dan aster.</p>
+              <div class="pills" role="group" aria-label="Pilih ukuran Pocket Garden"><button type="button" class="pill" data-i="0">Mini</button><button type="button" class="pill" data-i="1">Sedang</button><button type="button" class="pill" data-i="2">Jumbo</button></div>
+              <p class="pcard__out js-out" aria-live="polite">Pilih ukuran untuk melihat kisaran harga &amp; jumlah tangkai.</p>
+            </div></div>
+          </article>
+      </div>
+      <p class="note">Harga adalah estimasi dan dapat berubah mengikuti harga bunga di pasaran. Warna &amp; komposisi bisa dikustomisasi saat pemesanan.</p>
+    </div></section>
+
+    <section class="section why" id="galeri"><div class="container">
+      <div class="section__head section__head--center"><p class="eyebrow reveal">Galeri</p><h2 class="section__title reveal">Foto Bunga Kami</h2>
+      <p class="section__sub reveal">Hasil rangkaian asli per jenis bunga. Klik foto untuk memperbesar.</p></div>
+        <div class="gal__group reveal"><h3>Mix Aster & Krisan</h3><div class="gal__row"><a href="assets/img/flowers/aster-1.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-1.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a><a href="assets/img/flowers/aster-2.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-2.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a><a href="assets/img/flowers/aster-3.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-3.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a><a href="assets/img/flowers/aster-4.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-4.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a><a href="assets/img/flowers/aster-5.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-5.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a><a href="assets/img/flowers/aster-6.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-6.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a><a href="assets/img/flowers/aster-7.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/aster-7.jpg" alt="Foto buket mix aster & krisan" loading="lazy"></a></div></div>
+        <div class="gal__group reveal"><h3>Mawar</h3><div class="gal__row"><a href="assets/img/flowers/mawar-1.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/mawar-1.jpg" alt="Foto buket mawar" loading="lazy"></a><a href="assets/img/flowers/mawar-2.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/mawar-2.jpg" alt="Foto buket mawar" loading="lazy"></a><a href="assets/img/flowers/mawar-3.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/mawar-3.jpg" alt="Foto buket mawar" loading="lazy"></a><a href="assets/img/flowers/mawar-4.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/mawar-4.jpg" alt="Foto buket mawar" loading="lazy"></a></div></div>
+        <div class="gal__group reveal"><h3>Hortensia</h3><div class="gal__row"><a href="assets/img/flowers/hortensia-1.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/hortensia-1.jpg" alt="Foto buket hortensia" loading="lazy"></a><a href="assets/img/flowers/hortensia-2.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/hortensia-2.jpg" alt="Foto buket hortensia" loading="lazy"></a></div></div>
+        <div class="gal__group reveal"><h3>Gerbera</h3><div class="gal__row"><a href="assets/img/flowers/gerbera-1.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/gerbera-1.jpg" alt="Foto buket gerbera" loading="lazy"></a><a href="assets/img/flowers/gerbera-2.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/gerbera-2.jpg" alt="Foto buket gerbera" loading="lazy"></a></div></div>
+        <div class="gal__group reveal"><h3>Bunga Matahari</h3><div class="gal__row"><a href="assets/img/flowers/matahari-1.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/matahari-1.jpg" alt="Foto buket bunga matahari" loading="lazy"></a></div></div>
+        <div class="gal__group reveal"><h3>Artifisial</h3><div class="gal__row"><a href="assets/img/flowers/artificial-1.jpg" target="_blank" rel="noopener"><img src="assets/img/flowers/artificial-1.jpg" alt="Foto buket artifisial" loading="lazy"></a></div></div>
+    </div></section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="contact">
+    <div class="container footer__inner">
+      <a href="index.html#home" class="logo" aria-label="Kembali ke atas">
+        <span>pocket</span><span>petals<i>_</i></span>
+      </a>
+
+      <nav class="footer__nav" aria-label="Navigasi footer">
+        <a href="index.html#home">Home</a>
+        <a href="catalog.html">Catalog</a>
+        <a href="index.html#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <!-- TODO: ganti href dengan akun & nomor resmi Pocket Petals -->
+      <div class="socials" aria-label="Media sosial">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor"/></svg></a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5"/></svg></a>
+        <a href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.7-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg></a>
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg></a>
+      </div>
+    </div>
+    <p class="footer__copy">&copy; <span id="year">2026</span> Pocket Petals. Small bouquet, big feelings.</p>
+  </footer>
+
+  <!-- Animasi latar lucu (kelopak jatuh, hati melayang, kupu-kupu) — dibuat oleh script.js -->
+  <div class="fx" id="fx" aria-hidden="true"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
