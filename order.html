@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pesan Buket — Pocket Petals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        background: #fff8f9;
+        padding: 40px 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 32px;
+        border-radius: 16px;
+        border: 1px solid #f9ccd7;
+      }
+      h2 {
+        color: #7a1c33;
+        font-family: "Playfair Display", serif;
+        margin-bottom: 6px;
+      }
+      .nav-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+      .nav-top a {
+        color: #7a1c33;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group.full {
+        grid-column: span 2;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #7a1c33;
+        margin-bottom: 5px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #f2aebd;
+        border-radius: 8px;
+        font-family: inherit;
+        box-sizing: border-box;
+      }
+      .btn-wa {
+        width: 100%;
+        padding: 14px;
+        background: #7a1c33;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 15px;
+        margin-top: 10px;
+      }
+      .btn-wa:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      @media (max-width: 540px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-group.full {
+          grid-column: span 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="nav-top">
+        <a href="catalog.html">← Kembali ke Katalog</a>
+        <a href="my-orders.html">Pesanan Saya</a>
+      </div>
+
+      <h2>Formulir Pemesanan</h2>
+      <p style="font-size: 14px; color: #666; margin-bottom: 24px">Lengkapi detail buket sebelum diarahkan ke WhatsApp admin.</p>
+
+      <form id="orderForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Produk Buket</label>
+            <input type="text" id="productName" required placeholder="Contoh: Hydrella Rosé" />
+          </div>
+          <div class="form-group">
+            <label>Ukuran</label>
+            <select id="productSize" required>
+              <option value="Small (S)">Small (S)</option>
+              <option value="Medium (M)">Medium (M)</option>
+              <option value="Large (L)">Large (L)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Estimasi Harga (Rp)</label>
+            <input type="number" id="price" required placeholder="45000" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Pemesanan / Kirim</label>
+            <input type="date" id="orderDate" required />
+          </div>
+          <div class="form-group">
+            <label>Nama Pemesan</label>
+            <input type="text" id="customerName" required />
+          </div>
+          <div class="form-group">
+            <label>Nama Penerima</label>
+            <input type="text" id="recipientName" required placeholder="Nama penerima buket" />
+          </div>
+          <div class="form-group">
+            <label>Metode Penerimaan</label>
+            <select id="deliveryMethod" required>
+              <option value="pickup">Pick Up (Ambil di Tempat)</option>
+              <option value="delivery">Delivery (Diantar)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Warna Buket (Wrapping)</label>
+            <input type="text" id="bouquetColor" required placeholder="Contoh: Soft Pink / Putih" />
+          </div>
+          <div class="form-group full">
+            <label>Dominasi Warna Bunga</label>
+            <input type="text" id="flowerColor" required placeholder="Contoh: Merah & Putih" />
+          </div>
+          <div class="form-group full">
+            <label>Kartu Ucapan</label>
+            <textarea id="cardMessage" rows="3" placeholder="Tulis ucapan untuk penerima (opsional)"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-wa" id="submitBtn">Pesan & Lanjut ke WhatsApp</button>
+      </form>
+    </div>
+
+    <script type="module">
+      import { supabase, ADMIN_WA_NUMBER } from "./js/supabase.js";
+      import { requireAuth } from "./js/auth.js";
+
+      const auth = await requireAuth(window.location.href);
+      if (!auth) throw new Error("Redirecting to login");
+
+      // Auto-fill nama pemesan dari profil akun
+      document.getElementById("customerName").value = auth.profile?.full_name || "";
+
+      // Auto-fill produk jika dikirim dari catalog.html lewat query URL
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("produk")) document.getElementById("productName").value = params.get("produk");
+      if (params.get("ukuran")) document.getElementById("productSize").value = params.get("ukuran");
+      if (params.get("harga")) document.getElementById("price").value = params.get("harga");
+
+      document.getElementById("orderForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan pesanan...";
+
+        const orderCode = "PP-" + Math.floor(100000 + Math.random() * 900000);
+
+        const payload = {
+          user_id: auth.user.id,
+          order_code: orderCode,
+          product_name: document.getElementById("productName").value.trim(),
+          product_size: document.getElementById("productSize").value,
+          price: parseInt(document.getElementById("price").value, 10),
+          customer_name: document.getElementById("customerName").value.trim(),
+          recipient_name: document.getElementById("recipientName").value.trim(),
+          order_date: document.getElementById("orderDate").value,
+          delivery_method: document.getElementById("deliveryMethod").value,
+          bouquet_color: document.getElementById("bouquetColor").value.trim(),
+          flower_color: document.getElementById("flowerColor").value.trim(),
+          card_message: document.getElementById("cardMessage").value.trim(),
+          status: "menunggu_wa",
+        };
+
+        const { error } = await supabase.from("transactions").insert([payload]);
+
+        if (error) {
+          alert("Gagal membuat pesanan: " + error.message);
+          btn.disabled = false;
+          btn.textContent = "Pesan & Lanjut ke WhatsApp";
+          return;
+        }
+
+        const waText = `Halo Pocket Petals! Saya ingin mengonfirmasi pesanan dari website:
+
+*Kode Pesanan:* ${orderCode}
+*Produk:* ${payload.product_name} (${payload.product_size})
+*Estimasi Harga:* Rp ${payload.price.toLocaleString("id-ID")}
+
+*Detail Pemesanan:*
+- Pemesan: ${payload.customer_name}
+- Penerima: ${payload.recipient_name}
+- Tanggal: ${payload.order_date}
+- Metode: ${payload.delivery_method.toUpperCase()}
+- Warna Buket: ${payload.bouquet_color}
+- Dominasi Bunga: ${payload.flower_color}
+- Ucapan: "${payload.card_message || "-"}"
+
+Mohon info ketersediaan & pembayarannya ya. Terima kasih!`;
+
+        window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(waText)}`, "_blank");
+        window.location.href = "my-orders.html";
+      });
+    </script>
+  </body>
+</html>

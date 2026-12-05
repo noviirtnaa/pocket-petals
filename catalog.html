@@ -30,7 +30,7 @@
           <li><a href="index.html#about" class="nav__link">About</a></li>
           <li><a href="index.html#contact" class="nav__link">Contact</a></li>
         </ul>
-        <a href="catalog.html" class="btn btn--primary btn--sm nav__cta">Shop Now</a>
+        <a href="order.html" class="btn btn--primary btn--sm nav__cta">Shop Now</a>
       </nav>
 
       <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
@@ -232,5 +232,55 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
+  <script type="module">
+    import { getCurrentUser } from './js/auth.js';
+
+    const authNavLink = document.getElementById('authNavLink');
+    if (authNavLink) {
+      const auth = await getCurrentUser();
+      if (auth) {
+        if (auth.profile?.role === 'admin') {
+          authNavLink.textContent = 'Admin';
+          authNavLink.href = 'admin/transaksi.html';
+        } else {
+          authNavLink.textContent = 'My Orders';
+          authNavLink.href = 'my-orders.html';
+        }
+      }
+    }
+
+    const sizeMap = ['Small (S)', 'Medium (M)', 'Large (L)'];
+    document.querySelectorAll('.pcard').forEach((card) => {
+      const body = card.querySelector('.card__body');
+      const title = card.querySelector('h3')?.textContent?.trim() || '';
+      if (!body || !title) return;
+
+      const btn = document.createElement('a');
+      btn.className = 'btn btn--primary btn--sm';
+      btn.style.marginTop = '12px';
+      btn.style.width = '100%';
+      btn.style.textAlign = 'center';
+      btn.textContent = 'Order Bouquet';
+      btn.href = `order.html?produk=${encodeURIComponent(title)}`;
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const activePill = card.querySelector('.pill.is-on');
+        const idx = activePill ? parseInt(activePill.getAttribute('data-size'), 10) : -1;
+        const params = new URLSearchParams({ produk: title });
+
+        if (idx >= 0 && idx < sizeMap.length) {
+          params.set('ukuran', sizeMap[idx]);
+          try {
+            const info = JSON.parse(card.getAttribute('data-info') || '[]');
+            if (info[idx]?.p?.[0]) params.set('harga', String(info[idx].p[0]));
+          } catch (_) {}
+        }
+        window.location.href = `order.html?${params.toString()}`;
+      });
+
+      body.appendChild(btn);
+    });
+  </script>
 </body>
 </html>
