@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Pocket Petals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        background: #fff8f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .auth-box {
+        width: 100%;
+        max-width: 400px;
+        background: #fff;
+        padding: 32px;
+        border-radius: 16px;
+        border: 1px solid #f9ccd7;
+        box-shadow: 0 8px 24px rgba(122, 28, 51, 0.06);
+      }
+      .auth-box h2 {
+        color: #7a1c33;
+        margin-bottom: 6px;
+        font-family: "Playfair Display", serif;
+      }
+      .auth-box p {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 20px;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #7a1c33;
+        margin-bottom: 5px;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #f2aebd;
+        border-radius: 8px;
+        font-family: inherit;
+        box-sizing: border-box;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background: #7a1c33;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
+      }
+      .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .switch-text {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 13px;
+      }
+      .switch-text a {
+        color: #7a1c33;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-box">
+      <div style="margin-bottom: 14px; font-size: 13px">
+        <a href="index.html" style="color: #7a1c33; font-weight: 600; text-decoration: none">← Back to Home</a>
+      </div>
+      <h2 id="title">Sign In</h2>
+      <p id="subtitle">Sign in to your Pocket Petals account</p>
+
+      <form id="authForm">
+        <div class="form-group" id="nameField" style="display: none">
+          <label>Full Name</label>
+          <input type="text" id="fullName" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" required placeholder="name@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
+      </form>
+
+      <div class="switch-text">
+        <span id="switchPrompt">Don't have an account?</span>
+        <a id="switchBtn">Sign up here</a>
+      </div>
+    </div>
+
+    <script type="module">
+      import { supabase } from "./js/supabase.js";
+
+      let isRegister = false;
+      const params = new URLSearchParams(window.location.search);
+      const redirectTarget = params.get("redirect") || "catalog.html";
+
+      const title = document.getElementById("title");
+      const subtitle = document.getElementById("subtitle");
+      const nameField = document.getElementById("nameField");
+      const fullNameInput = document.getElementById("fullName");
+      const submitBtn = document.getElementById("submitBtn");
+      const switchPrompt = document.getElementById("switchPrompt");
+      const switchBtn = document.getElementById("switchBtn");
+
+      switchBtn.addEventListener("click", () => {
+        isRegister = !isRegister;
+        title.textContent = isRegister ? "Create Account" : "Sign In";
+        subtitle.textContent = isRegister ? "Create an account to start ordering bouquets" : "Sign in to your Pocket Petals account";
+        nameField.style.display = isRegister ? "block" : "none";
+        fullNameInput.required = isRegister;
+        submitBtn.textContent = isRegister ? "Sign Up" : "Sign In";
+        switchPrompt.textContent = isRegister ? "Already have an account?" : "Don't have an account?";
+        switchBtn.textContent = isRegister ? "Sign in here" : "Sign up here";
+      });
+
+      document.getElementById("authForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        if (isRegister) {
+          const fullName = fullNameInput.value.trim();
+          const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } },
+          });
+
+          if (error) {
+            alert("Registration failed: " + error.message);
+            submitBtn.disabled = false;
+            return;
+          }
+          alert("Registration successful! Please sign in.");
+          switchBtn.click();
+          submitBtn.disabled = false;
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) {
+            alert("Sign in failed: " + error.message);
+            submitBtn.disabled = false;
+            return;
+          }
+
+          // Cek role user (admin vs customer)
+          const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+
+          if (profile?.role === "admin") {
+            window.location.href = "admin/transaksi.html";
+          } else {
+            window.location.href = redirectTarget;
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

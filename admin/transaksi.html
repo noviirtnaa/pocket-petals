@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Transaksi — Pocket Petals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      body {
+        background: #fff8f9;
+        padding: 30px 20px;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .topbar h2 {
+        color: #7a1c33;
+        font-family: "Playfair Display", serif;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #f9ccd7;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 24px;
+      }
+      .controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .controls input,
+      .controls select {
+        padding: 9px 12px;
+        border: 1px solid #f2aebd;
+        border-radius: 8px;
+        font-family: inherit;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #fde4ea;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #fde4ea;
+        color: #7a1c33;
+        font-weight: 600;
+      }
+      .btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .btn-primary {
+        background: #7a1c33;
+        color: #fff;
+      }
+      .btn-outline {
+        background: #fff;
+        color: #7a1c33;
+        border: 1px solid #7a1c33;
+      }
+      .grid-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+      }
+      .grid-form input,
+      .grid-form select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #f2aebd;
+        border-radius: 6px;
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <h2>Kelola Transaksi & Riwayat Pesanan</h2>
+        <div style="display: flex; gap: 8px">
+          <button id="toggleAddForm" class="btn btn-primary">+ Catat Transaksi Manual</button>
+          <button id="logoutBtn" class="btn btn-outline">Keluar</button>
+        </div>
+      </div>
+
+      <!-- Form Catat Transaksi Baru / Lama (FR-10) -->
+      <div class="card" id="manualFormCard" style="display: none">
+        <h3 style="color: #7a1c33; margin-bottom: 14px">Catat Transaksi Baru / Arsip Lama</h3>
+        <form id="manualOrderForm">
+          <div class="grid-form">
+            <input type="text" id="mProduct" placeholder="Nama Produk Buket" required />
+            <select id="mSize" required>
+              <option value="Small (S)">Small (S)</option>
+              <option value="Medium (M)">Medium (M)</option>
+              <option value="Large (L)">Large (L)</option>
+            </select>
+            <input type="number" id="mPrice" placeholder="Harga (Rp)" required />
+            <input type="text" id="mCustomer" placeholder="Nama Pemesan" required />
+            <input type="text" id="mRecipient" placeholder="Nama Penerima" required />
+            <input type="date" id="mDate" required />
+            <select id="mMethod" required>
+              <option value="pickup">Pick Up</option>
+              <option value="delivery">Delivery</option>
+            </select>
+            <input type="text" id="mBouquetColor" placeholder="Warna Buket" required />
+            <input type="text" id="mFlowerColor" placeholder="Dominasi Warna Bunga" required />
+            <input type="text" id="mMessage" placeholder="Ucapan Kartu" />
+            <select id="mStatus" required>
+              <option value="pending">Pending</option>
+              <option value="diproses">Diproses</option>
+              <option value="selesai">Selesai (Arsip / Lunas)</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 14px">Simpan Transaksi</button>
+        </form>
+      </div>
+
+      <!-- Tabel Riwayat & Update Status (FR-11 & FR-12) -->
+      <div class="card" style="overflow-x: auto">
+        <div class="controls">
+          <input type="text" id="searchInput" placeholder="Cari kode / pemesan / penerima..." style="min-width: 240px" />
+          <select id="statusFilter">
+            <option value="all">Semua Status</option>
+            <option value="menunggu_wa">Menunggu WA</option>
+            <option value="pending">Pending</option>
+            <option value="diproses">Diproses</option>
+            <option value="selesai">Selesai</option>
+            <option value="dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Kode & Tgl</th>
+              <th>Pemesan & Penerima</th>
+              <th>Detail Buket & Kustomisasi</th>
+              <th>Metode & Harga</th>
+              <th>Status (FR-11)</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsBody">
+            <tr>
+              <td colspan="5">Memuat data transaksi...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script type="module">
+      import { supabase } from "../js/supabase.js";
+      import { requireAdmin, logout } from "../js/auth.js";
+
+      const auth = await requireAdmin();
+      if (!auth) throw new Error("Admin only");
+
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+      document.getElementById("toggleAddForm").addEventListener("click", () => {
+        const card = document.getElementById("manualFormCard");
+        card.style.display = card.style.display === "none" ? "block" : "none";
+      });
+
+      let allTransactions = [];
+
+      async function loadTransactions() {
+        const { data, error } = await supabase.from("transactions").select("*").order("created_at", { ascending: false });
+
+        if (error) {
+          alert("Gagal memuat data: " + error.message);
+          return;
+        }
+        allTransactions = data;
+        renderTable();
+      }
+
+      function renderTable() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+        const statusFilter = document.getElementById("statusFilter").value;
+
+        const filtered = allTransactions.filter((t) => {
+          const matchText = t.order_code.toLowerCase().includes(keyword) || t.customer_name.toLowerCase().includes(keyword) || t.recipient_name.toLowerCase().includes(keyword);
+          const matchStatus = statusFilter === "all" || t.status === statusFilter;
+          return matchText && matchStatus;
+        });
+
+        const tbody = document.getElementById("transactionsBody");
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="5">Tidak ada data transaksi yang cocok.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map(
+            (t) => `
+        <tr>
+          <td>
+            <strong style="color:#7a1c33;">${t.order_code}</strong><br/>
+            <small>${t.order_date}</small>
+          </td>
+          <td>
+            <strong>Pemesan:</strong> ${t.customer_name}<br/>
+            <strong>Penerima:</strong> ${t.recipient_name}
+          </td>
+          <td>
+            <strong>${t.product_name}</strong> (${t.product_size})<br/>
+            <small>Buket: ${t.bouquet_color} | Bunga: ${t.flower_color}</small><br/>
+            <small>Ucapan: <em>"${t.card_message || "-"}"</em></small>
+          </td>
+          <td>
+            <span style="text-transform:uppercase; font-weight:600;">${t.delivery_method}</span><br/>
+            Rp ${t.price.toLocaleString("id-ID")}
+          </td>
+          <td>
+            <select class="status-select" data-id="${t.id}" style="padding:6px; border-radius:6px; border:1px solid #7a1c33; font-weight:600; color:#7a1c33;">
+              <option value="menunggu_wa" ${t.status === "menunggu_wa" ? "selected" : ""}>Menunggu WA</option>
+              <option value="pending" ${t.status === "pending" ? "selected" : ""}>Pending</option>
+              <option value="diproses" ${t.status === "diproses" ? "selected" : ""}>Diproses</option>
+              <option value="selesai" ${t.status === "selesai" ? "selected" : ""}>Selesai</option>
+              <option value="dibatalkan" ${t.status === "dibatalkan" ? "selected" : ""}>Dibatalkan</option>
+            </select>
+          </td>
+        </tr>
+      `,
+          )
+          .join("");
+
+        // Event listener update status otomatis saat dropdown diubah
+        document.querySelectorAll(".status-select").forEach((select) => {
+          select.addEventListener("change", async (e) => {
+            const id = e.target.dataset.id;
+            const newStatus = e.target.value;
+            const { error } = await supabase.from("transactions").update({ status: newStatus }).eq("id", id);
+            if (error) {
+              alert("Gagal update status: " + error.message);
+            } else {
+              loadTransactions();
+            }
+          });
+        });
+      }
+
+      // Submit transaksi manual / arsip lama (FR-10)
+      document.getElementById("manualOrderForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Menyimpan...";
+        }
+        const orderCode = "PP-" + Math.floor(100000 + Math.random() * 900000);
+
+        const payload = {
+          user_id: null,
+          order_code: orderCode,
+          product_name: document.getElementById("mProduct").value.trim(),
+          product_size: document.getElementById("mSize").value,
+          price: parseInt(document.getElementById("mPrice").value, 10),
+          customer_name: document.getElementById("mCustomer").value.trim(),
+          recipient_name: document.getElementById("mRecipient").value.trim(),
+          order_date: document.getElementById("mDate").value,
+          delivery_method: document.getElementById("mMethod").value,
+          bouquet_color: document.getElementById("mBouquetColor").value.trim(),
+          flower_color: document.getElementById("mFlowerColor").value.trim(),
+          card_message: document.getElementById("mMessage").value.trim(),
+          status: document.getElementById("mStatus").value,
+        };
+
+        const { error } = await supabase.from("transactions").insert([payload]);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Simpan Transaksi";
+        }
+        if (error) {
+          alert("Gagal menyimpan transaksi: " + error.message);
+          return;
+        }
+
+        e.target.reset();
+        document.getElementById("manualFormCard").style.display = "none";
+        loadTransactions();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", renderTable);
+      document.getElementById("statusFilter").addEventListener("change", renderTable);
+
+      loadTransactions();
+    </script>
+  </body>
+</html>
