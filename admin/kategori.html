@@ -1,0 +1,682 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Kategori — Pocket Petals</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="../style.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #fff8f9;
+      color: #333;
+      font-family: "Poppins", sans-serif;
+    }
+
+    #adminSidebar {
+      flex: 0 0 245px;
+      width: 245px;
+      min-height: 100vh;
+      background: #7a1c33;
+    }
+
+    .sidebar-initial {
+      width: 245px;
+      min-height: 100vh;
+      background: #7a1c33;
+      padding: 30px 18px;
+    }
+
+    .sidebar-initial-brand {
+      color: white;
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .topbar h2 {
+      color: #7a1c33;
+      font-family: "Playfair Display", serif;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #f9ccd7;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .card h3 {
+      color: #7a1c33;
+      font-family: "Playfair Display", serif;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #f2aebd;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .field textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #7a1c33;
+      color: white;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #7a1c33;
+      border: 1px solid #7a1c33;
+    }
+
+    .btn-danger {
+      background: #ffe5e9;
+      color: #a21d38;
+      border: 1px solid #f3bdc8;
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* SEARCH KATEGORI */
+    .search-container {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .search-field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #7a1c33;
+    }
+
+    .search-field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #f2aebd;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-field input:focus {
+      border-color: #7a1c33;
+    }
+
+    .search-info {
+      font-size: 12px;
+      color: #777;
+      margin-bottom: 12px;
+    }
+
+    .search-info strong {
+      color: #7a1c33;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 600px;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #fde4ea;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #fde4ea;
+      color: #7a1c33;
+      font-weight: 600;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .table-actions .btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .status-message {
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .status-message.error {
+      color: #b42336;
+    }
+
+    .status-message.success {
+      color: #287a45;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #888;
+    }
+
+    @media (max-width: 700px) {
+      .admin-layout {
+        flex-direction: column;
+      }
+
+      #adminSidebar {
+        width: 100%;
+        min-height: auto;
+        flex: none;
+      }
+
+      .sidebar-initial {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .search-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-layout">
+    <div id="adminSidebar">
+      <aside class="sidebar-initial">
+        <div class="sidebar-initial-brand">Pocket Petals</div>
+      </aside>
+    </div>
+
+    <main class="admin-content">
+      <div class="topbar">
+        <h2>Kelola Kategori</h2>
+      </div>
+
+      <!-- FORM KATEGORI -->
+      <section class="card">
+        <h3 id="categoryFormTitle">Tambah Kategori</h3>
+
+        <form id="categoryForm">
+          <div class="field">
+            <label for="categoryName">Nama Kategori</label>
+            <input
+              type="text"
+              id="categoryName"
+              placeholder="Contoh: Mawar"
+              required
+            />
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label for="categoryDescription">Deskripsi Kategori</label>
+            <textarea
+              id="categoryDescription"
+              placeholder="Deskripsi kategori"
+            ></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="categorySubmit">
+              Simpan Kategori
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline"
+              id="categoryCancel"
+              hidden
+            >
+              Batal
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline"
+              id="categoryReset"
+            >
+              Reset
+            </button>
+          </div>
+
+          <p id="categoryMessage" class="status-message"></p>
+        </form>
+      </section>
+
+      <!-- DAFTAR KATEGORI -->
+      <section class="card">
+        <h3>Daftar Kategori</h3>
+
+        <!-- SEARCH -->
+        <div class="search-container">
+          <div class="search-field">
+            <label for="searchCategory">Cari Kategori</label>
+            <input
+              type="search"
+              id="searchCategory"
+              placeholder="Cari nama atau deskripsi kategori..."
+            />
+          </div>
+
+          <button type="button" class="btn btn-outline" id="resetSearch">
+            Reset Pencarian
+          </button>
+        </div>
+
+        <div class="search-info" id="categoryCount">
+          Memuat data kategori...
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Nama Kategori</th>
+                <th>Deskripsi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+
+            <tbody id="categoriesTable">
+              <tr>
+                <td colspan="4" class="empty-message">
+                  Memuat data kategori...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAdmin } from "../js/auth.js";
+    import { renderAdminSidebar } from "../js/admin-sidebar.js";
+    import { supabase } from "../js/supabase.js";
+
+    const auth = await requireAdmin();
+
+    if (!auth) {
+      throw new Error("Akses admin diperlukan");
+    }
+
+    renderAdminSidebar("kategori");
+
+    const categoryForm = document.getElementById("categoryForm");
+    const categoryName = document.getElementById("categoryName");
+    const categoryDescription = document.getElementById("categoryDescription");
+    const categoriesTable = document.getElementById("categoriesTable");
+    const categoryMessage = document.getElementById("categoryMessage");
+    const categoryFormTitle = document.getElementById("categoryFormTitle");
+    const categorySubmit = document.getElementById("categorySubmit");
+    const categoryCancel = document.getElementById("categoryCancel");
+    const categoryReset = document.getElementById("categoryReset");
+
+    const searchCategory = document.getElementById("searchCategory");
+    const resetSearch = document.getElementById("resetSearch");
+    const categoryCount = document.getElementById("categoryCount");
+
+    let editingCategoryId = null;
+    let allCategories = [];
+
+    function showMessage(message, type = "") {
+      categoryMessage.textContent = message;
+      categoryMessage.className = `status-message ${type}`;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        };
+
+        return entities[character];
+      });
+    }
+
+    function resetCategoryForm() {
+      categoryForm.reset();
+      editingCategoryId = null;
+
+      categoryFormTitle.textContent = "Tambah Kategori";
+      categorySubmit.textContent = "Simpan Kategori";
+      categoryCancel.hidden = true;
+
+      showMessage("");
+    }
+
+    function renderCategories(categories) {
+      if (!categories.length) {
+        categoriesTable.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-message">
+              Kategori tidak ditemukan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      categoriesTable.innerHTML = categories.map((category, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${escapeHTML(category.name)}</td>
+          <td>${escapeHTML(category.description || "-")}</td>
+          <td>
+            <div class="table-actions">
+              <button
+                class="btn btn-outline"
+                data-action="edit"
+                data-id="${escapeHTML(category.id)}"
+              >
+                Edit
+              </button>
+
+              <button
+                class="btn btn-danger"
+                data-action="delete"
+                data-id="${escapeHTML(category.id)}"
+              >
+                Hapus
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function applySearch() {
+      const keyword = searchCategory.value.trim().toLowerCase();
+
+      const filteredCategories = allCategories.filter((category) => {
+        const matchesName = (category.name || "").toLowerCase().includes(keyword);
+        const matchesDescription = (category.description || "").toLowerCase().includes(keyword);
+
+        return matchesName || matchesDescription;
+      });
+
+      categoryCount.innerHTML = `
+        Menampilkan <strong>${filteredCategories.length}</strong>
+        dari <strong>${allCategories.length}</strong> kategori
+      `;
+
+      renderCategories(filteredCategories);
+    }
+
+    async function loadCategories() {
+      categoriesTable.innerHTML = `
+        <tr>
+          <td colspan="4" class="empty-message">Memuat data kategori...</td>
+        </tr>
+      `;
+
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, name, description, created_at")
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        categoriesTable.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-message">
+              Gagal memuat kategori: ${escapeHTML(error.message)}
+            </td>
+          </tr>
+        `;
+
+        categoryCount.textContent = "Gagal memuat kategori";
+        return;
+      }
+
+      allCategories = data || [];
+      applySearch();
+    }
+
+    async function saveCategory(event) {
+      event.preventDefault();
+
+      const name = categoryName.value.trim();
+      const description = categoryDescription.value.trim();
+
+      if (!name) {
+        showMessage("Nama kategori wajib diisi.", "error");
+        return;
+      }
+
+      categorySubmit.disabled = true;
+      categorySubmit.textContent = "Menyimpan...";
+
+      const wasEditing = Boolean(editingCategoryId);
+
+      const categoryData = {
+        name,
+        description,
+      };
+
+      try {
+        let result;
+
+        if (editingCategoryId) {
+          result = await supabase
+            .from("categories")
+            .update(categoryData)
+            .eq("id", editingCategoryId);
+        } else {
+          result = await supabase
+            .from("categories")
+            .insert([categoryData]);
+        }
+
+        if (result.error) throw result.error;
+
+        resetCategoryForm();
+
+        showMessage(
+          wasEditing
+            ? "Kategori berhasil diperbarui."
+            : "Kategori berhasil ditambahkan.",
+          "success"
+        );
+
+        await loadCategories();
+      } catch (error) {
+        console.error(error);
+        showMessage(`Gagal menyimpan kategori: ${error.message}`, "error");
+      } finally {
+        categorySubmit.disabled = false;
+        categorySubmit.textContent = editingCategoryId
+          ? "Simpan Perubahan"
+          : "Simpan Kategori";
+      }
+    }
+
+    async function editCategory(id) {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, name, description")
+        .eq("id", id)
+        .single();
+
+      if (error) {
+        showMessage(`Gagal mengambil kategori: ${error.message}`, "error");
+        return;
+      }
+
+      editingCategoryId = data.id;
+
+      categoryName.value = data.name;
+      categoryDescription.value = data.description || "";
+
+      categoryFormTitle.textContent = "Edit Kategori";
+      categorySubmit.textContent = "Simpan Perubahan";
+      categoryCancel.hidden = false;
+
+      showMessage("Silakan ubah data kategori.");
+      categoryForm.scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function deleteCategory(id) {
+      const { count, error: countError } = await supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("category_id", id);
+
+      if (countError) {
+        showMessage(
+          `Gagal memeriksa produk terkait: ${countError.message}`,
+          "error"
+        );
+        return;
+      }
+
+      if (count > 0) {
+        alert("Kategori tidak dapat dihapus karena masih digunakan oleh produk.");
+        return;
+      }
+
+      if (!confirm("Yakin ingin menghapus kategori ini?")) return;
+
+      const { error } = await supabase
+        .from("categories")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        showMessage(`Gagal menghapus kategori: ${error.message}`, "error");
+        return;
+      }
+
+      if (editingCategoryId === id) {
+        resetCategoryForm();
+      }
+
+      showMessage("Kategori berhasil dihapus.", "success");
+      await loadCategories();
+    }
+
+    categoryForm.addEventListener("submit", saveCategory);
+
+    categoryReset.addEventListener("click", resetCategoryForm);
+    categoryCancel.addEventListener("click", resetCategoryForm);
+
+    searchCategory.addEventListener("input", applySearch);
+
+    resetSearch.addEventListener("click", () => {
+      searchCategory.value = "";
+      applySearch();
+    });
+
+    categoriesTable.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-action]");
+
+      if (!button) return;
+
+      const id = button.dataset.id;
+
+      if (button.dataset.action === "edit") {
+        await editCategory(id);
+      }
+
+      if (button.dataset.action === "delete") {
+        await deleteCategory(id);
+      }
+    });
+
+    await loadCategories();
+  </script>
+</body>
+</html>

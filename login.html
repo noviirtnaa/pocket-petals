@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -87,6 +88,7 @@
       <div style="margin-bottom: 14px; font-size: 13px">
         <a href="index.html" style="color: #7a1c33; font-weight: 600; text-decoration: none">← Back to Home</a>
       </div>
+
       <h2 id="title">Sign In</h2>
       <p id="subtitle">Sign in to your Pocket Petals account</p>
 
@@ -95,14 +97,17 @@
           <label>Full Name</label>
           <input type="text" id="fullName" placeholder="Your full name" />
         </div>
+
         <div class="form-group">
           <label>Email</label>
           <input type="email" id="email" required placeholder="name@email.com" />
         </div>
+
         <div class="form-group">
           <label>Password</label>
           <input type="password" id="password" required minlength="6" placeholder="At least 6 characters" />
         </div>
+
         <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
       </form>
 
@@ -116,6 +121,7 @@
       import { supabase } from "./js/supabase.js";
 
       let isRegister = false;
+
       const params = new URLSearchParams(window.location.search);
       const redirectTarget = params.get("redirect") || "catalog.html";
 
@@ -129,13 +135,24 @@
 
       switchBtn.addEventListener("click", () => {
         isRegister = !isRegister;
+
         title.textContent = isRegister ? "Create Account" : "Sign In";
-        subtitle.textContent = isRegister ? "Create an account to start ordering bouquets" : "Sign in to your Pocket Petals account";
+        subtitle.textContent = isRegister
+          ? "Create an account to start ordering bouquets"
+          : "Sign in to your Pocket Petals account";
+
         nameField.style.display = isRegister ? "block" : "none";
         fullNameInput.required = isRegister;
+
         submitBtn.textContent = isRegister ? "Sign Up" : "Sign In";
-        switchPrompt.textContent = isRegister ? "Already have an account?" : "Don't have an account?";
-        switchBtn.textContent = isRegister ? "Sign in here" : "Sign up here";
+
+        switchPrompt.textContent = isRegister
+          ? "Already have an account?"
+          : "Don't have an account?";
+
+        switchBtn.textContent = isRegister
+          ? "Sign in here"
+          : "Sign up here";
       });
 
       document.getElementById("authForm").addEventListener("submit", async (e) => {
@@ -147,10 +164,13 @@
 
         if (isRegister) {
           const fullName = fullNameInput.value.trim();
+
           const { error } = await supabase.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName } },
+            options: {
+              data: { full_name: fullName },
+            },
           });
 
           if (error) {
@@ -158,22 +178,37 @@
             submitBtn.disabled = false;
             return;
           }
+
           alert("Registration successful! Please sign in.");
           switchBtn.click();
           submitBtn.disabled = false;
         } else {
-          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
           if (error) {
             alert("Sign in failed: " + error.message);
             submitBtn.disabled = false;
             return;
           }
 
-          // Cek role user (admin vs customer)
-          const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+          const { data: profile, error: profileError } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", data.user.id)
+            .single();
 
-          if (profile?.role === "admin") {
-            window.location.href = "admin/transaksi.html";
+          if (profileError || !profile) {
+            alert("Gagal memeriksa role akun. Silakan coba lagi.");
+            await supabase.auth.signOut();
+            submitBtn.disabled = false;
+            return;
+          }
+
+          if (profile.role === "admin") {
+            window.location.href = "admin/dashboard.html";
           } else {
             window.location.href = redirectTarget;
           }

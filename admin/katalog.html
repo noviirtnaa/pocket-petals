@@ -1,0 +1,1437 @@
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Produk — Pocket Petals</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../style.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #fff8f9;
+        color: #333;
+        font-family: "Poppins", sans-serif;
+      }
+
+      #adminSidebar {
+        flex: 0 0 245px;
+        width: 245px;
+        min-height: 100vh;
+        background: #7a1c33;
+      }
+
+      .sidebar-initial {
+        width: 245px;
+        min-height: 100vh;
+        background: #7a1c33;
+        padding: 30px 18px;
+      }
+
+      .sidebar-initial-brand {
+        color: white;
+        font-family: "Playfair Display", serif;
+        font-size: 24px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .topbar h2 {
+        color: #7a1c33;
+        font-family: "Playfair Display", serif;
+      }
+
+      .card {
+        background: white;
+        border: 1px solid #f9ccd7;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 24px;
+      }
+
+      .card h3 {
+        color: #7a1c33;
+        font-family: "Playfair Display", serif;
+        margin-bottom: 18px;
+      }
+
+      .grid-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .field label {
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .field input,
+      .field textarea,
+      .field select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #f2aebd;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 13px;
+        background: white;
+      }
+
+      .field textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+
+      .price-section {
+        margin-top: 22px;
+      }
+
+      .price-section h4 {
+        color: #7a1c33;
+        margin-bottom: 13px;
+      }
+
+      .price-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .price-item {
+        background: #fff8f9;
+        border: 1px solid #f9ccd7;
+        border-radius: 10px;
+        padding: 15px;
+      }
+
+      .price-item h4 {
+        color: #7a1c33;
+        margin-bottom: 12px;
+      }
+
+      .price-item input {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #f2aebd;
+        border-radius: 7px;
+        margin-bottom: 9px;
+        font-family: inherit;
+      }
+
+      /* UPLOAD FOTO MODERN */
+      .upload-container {
+        width: 100%;
+      }
+
+      .upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        min-height: 190px;
+        padding: 28px 20px;
+        border: 2px dashed #e8b5c1;
+        border-radius: 13px;
+        background: #fffafb;
+        cursor: pointer;
+        transition: 0.25s ease;
+        text-align: center;
+      }
+
+      .upload-area:hover,
+      .upload-area.dragover {
+        border-color: #7a1c33;
+        background: #fff0f3;
+      }
+
+      .upload-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #fde4ea;
+        color: #7a1c33;
+      }
+
+      .upload-text h4 {
+        margin: 0 0 7px;
+        color: #7a1c33;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .upload-text p {
+        margin: 0 0 7px;
+        color: #777;
+        font-size: 13px;
+      }
+
+      .upload-text p span {
+        color: #7a1c33;
+        font-weight: 600;
+        text-decoration: underline;
+      }
+
+      .upload-text small {
+        color: #999;
+        font-size: 11px;
+      }
+
+      .upload-preview {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px;
+        border: 1px solid #f2cbd4;
+        border-radius: 12px;
+        background: #fffafb;
+      }
+
+      .upload-preview[hidden] {
+        display: none;
+      }
+
+      .upload-preview img {
+        width: 95px;
+        height: 95px;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 1px solid #f2dce1;
+        flex-shrink: 0;
+      }
+
+      .upload-file-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .upload-file-info strong {
+        color: #7a1c33;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+
+      .upload-file-info span {
+        color: #999;
+        font-size: 11px;
+      }
+
+      .upload-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13px;
+        font-family: inherit;
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: #7a1c33;
+        color: white;
+      }
+
+      .btn-outline {
+        background: white;
+        color: #7a1c33;
+        border: 1px solid #7a1c33;
+      }
+
+      .btn-danger {
+        background: #ffe5e9;
+        color: #a21d38;
+        border: 1px solid #f3bdc8;
+      }
+
+      .actions {
+        display: flex;
+        gap: 9px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      /* SEARCH DAN FILTER */
+      .filter-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 12px;
+        margin-bottom: 18px;
+        align-items: end;
+      }
+
+      .filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .filter-field label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #7a1c33;
+      }
+
+      .filter-field input,
+      .filter-field select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #f2aebd;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        background: white;
+        outline: none;
+      }
+
+      .filter-field input:focus,
+      .filter-field select:focus {
+        border-color: #7a1c33;
+      }
+
+      .filter-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        color: #777;
+      }
+
+      .filter-info strong {
+        color: #7a1c33;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 800px;
+      }
+
+      th,
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #fde4ea;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      th {
+        background: #fde4ea;
+        color: #7a1c33;
+        font-weight: 600;
+      }
+
+      .product-photo {
+        width: 65px;
+        height: 65px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+
+      .table-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+
+      .table-actions .btn {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .status-message {
+        margin-top: 12px;
+        font-size: 13px;
+      }
+
+      .status-message.error {
+        color: #b42336;
+      }
+
+      .status-message.success {
+        color: #287a45;
+      }
+
+      .empty-message {
+        text-align: center;
+        color: #888;
+      }
+
+      @media (max-width: 900px) {
+        .filter-container {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .admin-layout {
+          flex-direction: column;
+        }
+
+        #adminSidebar {
+          width: 100%;
+          min-height: auto;
+          flex: none;
+        }
+
+        .sidebar-initial {
+          width: 100%;
+          min-height: auto;
+          padding: 20px;
+        }
+
+        .price-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .upload-preview {
+          flex-wrap: wrap;
+        }
+
+        .upload-preview img {
+          width: 75px;
+          height: 75px;
+        }
+
+        .upload-actions {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .filter-container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <div id="adminSidebar">
+        <aside class="sidebar-initial">
+          <div class="sidebar-initial-brand">Pocket Petals</div>
+        </aside>
+      </div>
+
+      <main class="admin-content">
+        <div class="topbar">
+          <h2>Kelola Katalog Produk</h2>
+        </div>
+
+        <!-- FORM PRODUK -->
+        <section class="card">
+          <h3 id="productFormTitle">Tambah Produk Buket</h3>
+
+          <form id="productForm">
+            <div class="grid-form">
+              <div class="field">
+                <label for="productName">Nama Produk</label>
+                <input
+                  type="text"
+                  id="productName"
+                  placeholder="Contoh: Sweet Rose Bouquet"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="categoryId">Kategori Produk</label>
+                <select id="categoryId" required>
+                  <option value="">Memuat kategori...</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="flowerType">Jenis Bunga</label>
+                <input
+                  type="text"
+                  id="flowerType"
+                  placeholder="Contoh: Mawar merah"
+                  required
+                />
+              </div>
+
+              <div class="field full">
+                <label for="description">Deskripsi Produk</label>
+                <textarea
+                  id="description"
+                  placeholder="Tuliskan deskripsi produk..."
+                ></textarea>
+              </div>
+
+              <!-- UPLOAD FOTO -->
+              <div class="field full">
+                <label for="productImage">Foto Produk</label>
+
+                <div class="upload-container" id="uploadContainer">
+                  <input
+                    type="file"
+                    id="productImage"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                  />
+
+                  <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                      <svg
+                        width="38"
+                        height="38"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M12 16V4" />
+                        <path d="m7 9 5-5 5 5" />
+                        <path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2" />
+                      </svg>
+                    </div>
+
+                    <div class="upload-text">
+                      <h4>Unggah Foto Produk</h4>
+                      <small>JPG, PNG, atau WEBP (Maks. 5 MB)</small>
+                    </div>
+                  </div>
+
+                  <div class="upload-preview" id="uploadPreview" hidden>
+                    <img id="imagePreview" alt="Preview foto produk" />
+
+                    <div class="upload-file-info">
+                      <strong id="fileName">Nama foto</strong>
+                      <span id="fileSize">0 KB</span>
+                    </div>
+
+                    <div class="upload-actions">
+                      <button
+                        type="button"
+                        class="btn btn-outline"
+                        id="changeImage"
+                      >
+                        Ganti Foto
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-danger"
+                        id="removeImage"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="price-section">
+              <h4>Rentang Harga Produk</h4>
+
+              <div class="price-grid">
+                <div class="price-item">
+                  <h4>Mini</h4>
+                  <input
+                    type="number"
+                    id="miniMin"
+                    placeholder="Harga minimum"
+                    min="0"
+                    required
+                  />
+                  <input
+                    type="number"
+                    id="miniMax"
+                    placeholder="Harga maksimum"
+                    min="0"
+                    required
+                  />
+                </div>
+
+                <div class="price-item">
+                  <h4>Medium</h4>
+                  <input
+                    type="number"
+                    id="mediumMin"
+                    placeholder="Harga minimum"
+                    min="0"
+                    required
+                  />
+                  <input
+                    type="number"
+                    id="mediumMax"
+                    placeholder="Harga maksimum"
+                    min="0"
+                    required
+                  />
+                </div>
+
+                <div class="price-item">
+                  <h4>Jumbo</h4>
+                  <input
+                    type="number"
+                    id="jumboMin"
+                    placeholder="Harga minimum"
+                    min="0"
+                    required
+                  />
+                  <input
+                    type="number"
+                    id="jumboMax"
+                    placeholder="Harga maksimum"
+                    min="0"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="productSubmit">
+                Simpan Produk
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="productCancel"
+                hidden
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="productReset"
+              >
+                Reset
+              </button>
+            </div>
+
+            <p id="productMessage" class="status-message"></p>
+          </form>
+        </section>
+
+        <!-- DAFTAR PRODUK -->
+        <section class="card">
+          <h3>Daftar Produk</h3>
+
+          <!-- SEARCH DAN FILTER -->
+          <div class="filter-container">
+            <div class="filter-field">
+              <label for="searchProduct">Cari Produk</label>
+              <input
+                type="search"
+                id="searchProduct"
+                placeholder="Cari nama produk atau jenis bunga..."
+              />
+            </div>
+
+            <div class="filter-field">
+              <label for="filterCategory">Kategori</label>
+              <select id="filterCategory">
+                <option value="">Semua Kategori</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="sortProduct">Urutkan Nama</label>
+              <select id="sortProduct">
+                <option value="newest">Terbaru</option>
+                <option value="oldest">Terlama</option>
+                <option value="az">Nama A - Z</option>
+                <option value="za">Nama Z - A</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-outline" id="resetFilter">
+              Reset Filter
+            </button>
+          </div>
+
+          <div class="filter-info">
+            <span id="productCount">Memuat produk...</span>
+            <span>Pencarian berdasarkan nama dan jenis bunga</span>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Foto</th>
+                  <th>Nama Produk</th>
+                  <th>Kategori</th>
+                  <th>Jenis Bunga</th>
+                  <th>Harga</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+
+              <tbody id="productsTable">
+                <tr>
+                  <td colspan="7" class="empty-message">
+                    Memuat data produk...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module">
+      import { requireAdmin } from "../js/auth.js";
+      import { renderAdminSidebar } from "../js/admin-sidebar.js";
+      import { supabase } from "../js/supabase.js";
+
+      const auth = await requireAdmin();
+
+      if (!auth) {
+        throw new Error("Akses admin diperlukan");
+      }
+
+      renderAdminSidebar("katalog");
+
+      const productForm = document.getElementById("productForm");
+      const productName = document.getElementById("productName");
+      const categoryId = document.getElementById("categoryId");
+      const flowerType = document.getElementById("flowerType");
+      const description = document.getElementById("description");
+      const productImage = document.getElementById("productImage");
+      const imagePreview = document.getElementById("imagePreview");
+      const productsTable = document.getElementById("productsTable");
+      const productMessage = document.getElementById("productMessage");
+      const productFormTitle = document.getElementById("productFormTitle");
+      const productSubmit = document.getElementById("productSubmit");
+      const productCancel = document.getElementById("productCancel");
+      const productReset = document.getElementById("productReset");
+
+      const searchProduct = document.getElementById("searchProduct");
+      const filterCategory = document.getElementById("filterCategory");
+      const sortProduct = document.getElementById("sortProduct");
+      const resetFilter = document.getElementById("resetFilter");
+      const productCount = document.getElementById("productCount");
+
+      const uploadArea = document.getElementById("uploadArea");
+      const uploadPreview = document.getElementById("uploadPreview");
+      const fileName = document.getElementById("fileName");
+      const fileSize = document.getElementById("fileSize");
+      const changeImage = document.getElementById("changeImage");
+      const removeImage = document.getElementById("removeImage");
+
+      let editingProductId = null;
+      let currentImageUrl = null;
+      let previewObjectUrl = null;
+      let allProducts = [];
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => {
+          const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;",
+          };
+
+          return entities[character];
+        });
+      }
+
+      function showMessage(message, type = "") {
+        productMessage.textContent = message;
+        productMessage.className = `status-message ${type}`;
+      }
+
+      function formatRupiah(value) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(value);
+      }
+
+      function formatPrice(min, max) {
+        return `${formatRupiah(min)} - ${formatRupiah(max)}`;
+      }
+
+      function getStoragePath(imageUrl) {
+        if (!imageUrl) return null;
+
+        const marker = "/product-images/";
+        const index = imageUrl.indexOf(marker);
+
+        if (index === -1) return null;
+
+        return decodeURIComponent(
+          imageUrl.substring(index + marker.length).split("?")[0],
+        );
+      }
+
+      async function uploadProductImage(file) {
+        const extension = file.name.split(".").pop().toLowerCase();
+        const filePath = `${crypto.randomUUID()}.${extension}`;
+
+        const { error } = await supabase.storage
+          .from("product-images")
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type,
+          });
+
+        if (error) throw error;
+
+        const { data } = supabase.storage
+          .from("product-images")
+          .getPublicUrl(filePath);
+
+        return data.publicUrl;
+      }
+
+      async function removeProductImage(imageUrl) {
+        const path = getStoragePath(imageUrl);
+
+        if (!path) return;
+
+        const { error } = await supabase.storage
+          .from("product-images")
+          .remove([path]);
+
+        if (error) {
+          console.error("Gagal menghapus foto produk:", error.message);
+        }
+      }
+
+      function clearPreviewObjectUrl() {
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = null;
+        }
+      }
+
+      function showImagePreview(file) {
+        clearPreviewObjectUrl();
+
+        if (!file) {
+          if (currentImageUrl) {
+            imagePreview.src = currentImageUrl;
+            uploadPreview.hidden = false;
+            uploadArea.hidden = true;
+            fileName.textContent = "Foto produk saat ini";
+            fileSize.textContent = "Foto tersimpan";
+          } else {
+            imagePreview.src = "";
+            uploadPreview.hidden = true;
+            uploadArea.hidden = false;
+          }
+
+          return;
+        }
+
+        previewObjectUrl = URL.createObjectURL(file);
+        imagePreview.src = previewObjectUrl;
+
+        fileName.textContent = file.name;
+        fileSize.textContent =
+          file.size >= 1024 * 1024
+            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+            : `${(file.size / 1024).toFixed(1)} KB`;
+
+        uploadPreview.hidden = false;
+        uploadArea.hidden = true;
+      }
+
+      async function loadCategories() {
+        const { data, error } = await supabase
+          .from("categories")
+          .select("id, name")
+          .order("name", { ascending: true });
+
+        if (error) {
+          categoryId.innerHTML =
+            '<option value="">Gagal memuat kategori</option>';
+          filterCategory.innerHTML =
+            '<option value="">Semua Kategori</option>';
+          showMessage(`Gagal memuat kategori: ${error.message}`, "error");
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          categoryId.innerHTML =
+            '<option value="">Belum ada kategori</option>';
+          filterCategory.innerHTML =
+            '<option value="">Semua Kategori</option>';
+          return;
+        }
+
+        categoryId.innerHTML = `
+          <option value="">Pilih kategori produk</option>
+          ${data
+            .map(
+              (category) => `
+                <option value="${escapeHTML(category.id)}">
+                  ${escapeHTML(category.name)}
+                </option>
+              `,
+            )
+            .join("")}
+        `;
+
+        filterCategory.innerHTML = `
+          <option value="">Semua Kategori</option>
+          ${data
+            .map(
+              (category) => `
+                <option value="${escapeHTML(category.id)}">
+                  ${escapeHTML(category.name)}
+                </option>
+              `,
+            )
+            .join("")}
+        `;
+      }
+
+      function renderProducts(products) {
+        if (!products.length) {
+          productsTable.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-message">
+                Produk tidak ditemukan.
+              </td>
+            </tr>
+          `;
+
+          return;
+        }
+
+        productsTable.innerHTML = products
+          .map(
+            (product, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>
+                  ${
+                    product.image_url
+                      ? `<img src="${escapeHTML(product.image_url)}" class="product-photo" alt="Foto produk">`
+                      : "-"
+                  }
+                </td>
+                <td>${escapeHTML(product.name)}</td>
+                <td>${escapeHTML(product.category?.name || "-")}</td>
+                <td>${escapeHTML(product.flower_type)}</td>
+                <td>
+                  <strong>Mini:</strong> ${formatPrice(product.mini_min, product.mini_max)}<br>
+                  <strong>Medium:</strong> ${formatPrice(product.medium_min, product.medium_max)}<br>
+                  <strong>Jumbo:</strong> ${formatPrice(product.jumbo_min, product.jumbo_max)}
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button
+                      class="btn btn-outline"
+                      data-action="edit"
+                      data-id="${escapeHTML(product.id)}"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="btn btn-danger"
+                      data-action="delete"
+                      data-id="${escapeHTML(product.id)}"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `,
+          )
+          .join("");
+      }
+
+      function applyFilters() {
+        const keyword = searchProduct.value.trim().toLowerCase();
+        const selectedCategory = filterCategory.value;
+        const sortValue = sortProduct.value;
+
+        let filteredProducts = allProducts.filter((product) => {
+          const matchesSearch =
+            (product.name || "").toLowerCase().includes(keyword) ||
+            (product.flower_type || "").toLowerCase().includes(keyword);
+
+          const matchesCategory =
+            !selectedCategory || product.category_id === selectedCategory;
+
+          return matchesSearch && matchesCategory;
+        });
+
+        if (sortValue === "az") {
+          filteredProducts.sort((a, b) =>
+            a.name.localeCompare(b.name, "id"),
+          );
+        } else if (sortValue === "za") {
+          filteredProducts.sort((a, b) =>
+            b.name.localeCompare(a.name, "id"),
+          );
+        } else if (sortValue === "oldest") {
+          filteredProducts.reverse();
+        }
+
+        productCount.innerHTML = `
+          Menampilkan <strong>${filteredProducts.length}</strong>
+          dari <strong>${allProducts.length}</strong> produk
+        `;
+
+        renderProducts(filteredProducts);
+      }
+
+      async function loadProducts() {
+        productsTable.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-message">Memuat data produk...</td>
+          </tr>
+        `;
+
+        const { data, error } = await supabase
+          .from("products")
+          .select("*, category:categories(name)")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          productsTable.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-message">
+                Gagal memuat produk: ${escapeHTML(error.message)}
+              </td>
+            </tr>
+          `;
+
+          productCount.textContent = "Gagal memuat produk";
+          return;
+        }
+
+        allProducts = data || [];
+        applyFilters();
+      }
+
+      function resetProductForm() {
+        clearPreviewObjectUrl();
+        productForm.reset();
+
+        editingProductId = null;
+        currentImageUrl = null;
+
+        productFormTitle.textContent = "Tambah Produk Buket";
+        productSubmit.textContent = "Simpan Produk";
+        productCancel.hidden = true;
+
+        imagePreview.src = "";
+        uploadPreview.hidden = true;
+        uploadArea.hidden = false;
+
+        showMessage("");
+      }
+
+      async function saveProduct(event) {
+        event.preventDefault();
+
+        const name = productName.value.trim();
+        const selectedCategory = categoryId.value;
+        const flower = flowerType.value.trim();
+        const detail = description.value.trim();
+        const file = productImage.files[0];
+
+        const miniMin = Number(document.getElementById("miniMin").value);
+        const miniMax = Number(document.getElementById("miniMax").value);
+        const mediumMin = Number(document.getElementById("mediumMin").value);
+        const mediumMax = Number(document.getElementById("mediumMax").value);
+        const jumboMin = Number(document.getElementById("jumboMin").value);
+        const jumboMax = Number(document.getElementById("jumboMax").value);
+
+        if (!name || !selectedCategory || !flower) {
+          showMessage(
+            "Nama produk, kategori, dan jenis bunga wajib diisi.",
+            "error",
+          );
+          return;
+        }
+
+        if (
+          miniMin > miniMax ||
+          mediumMin > mediumMax ||
+          jumboMin > jumboMax
+        ) {
+          showMessage(
+            "Harga minimum tidak boleh lebih besar dari harga maksimum.",
+            "error",
+          );
+          return;
+        }
+
+        if (!editingProductId && !file) {
+          showMessage("Foto produk wajib diunggah.", "error");
+          return;
+        }
+
+        if (file) {
+          const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+          if (!allowedTypes.includes(file.type)) {
+            showMessage("Format foto harus JPG, PNG, atau WEBP.", "error");
+            return;
+          }
+
+          if (file.size > 5 * 1024 * 1024) {
+            showMessage("Ukuran foto maksimal 5 MB.", "error");
+            return;
+          }
+        }
+
+        productSubmit.disabled = true;
+        productSubmit.textContent = "Menyimpan...";
+
+        const wasEditing = Boolean(editingProductId);
+        const oldImageUrl = currentImageUrl;
+
+        let newImageUrl = currentImageUrl;
+
+        try {
+          if (file) {
+            newImageUrl = await uploadProductImage(file);
+          }
+
+          const productData = {
+            category_id: selectedCategory,
+            name,
+            flower_type: flower,
+            description: detail,
+            image_url: newImageUrl,
+            mini_min: miniMin,
+            mini_max: miniMax,
+            medium_min: mediumMin,
+            medium_max: mediumMax,
+            jumbo_min: jumboMin,
+            jumbo_max: jumboMax,
+          };
+
+          let result;
+
+          if (editingProductId) {
+            result = await supabase
+              .from("products")
+              .update(productData)
+              .eq("id", editingProductId);
+          } else {
+            result = await supabase
+              .from("products")
+              .insert([productData]);
+          }
+
+          if (result.error) {
+            if (file && newImageUrl !== oldImageUrl) {
+              await removeProductImage(newImageUrl);
+            }
+
+            throw result.error;
+          }
+
+          if (file && oldImageUrl) {
+            await removeProductImage(oldImageUrl);
+          }
+
+          resetProductForm();
+
+          showMessage(
+            wasEditing
+              ? "Produk berhasil diperbarui."
+              : "Produk berhasil ditambahkan.",
+            "success",
+          );
+
+          await loadProducts();
+        } catch (error) {
+          console.error(error);
+          showMessage(`Gagal menyimpan produk: ${error.message}`, "error");
+        } finally {
+          productSubmit.disabled = false;
+          productSubmit.textContent = editingProductId
+            ? "Simpan Perubahan"
+            : "Simpan Produk";
+        }
+      }
+
+      async function editProduct(id) {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .eq("id", id)
+          .single();
+
+        if (error) {
+          showMessage(
+            `Gagal mengambil data produk: ${error.message}`,
+            "error",
+          );
+          return;
+        }
+
+        clearPreviewObjectUrl();
+
+        editingProductId = data.id;
+        currentImageUrl = data.image_url;
+
+        productName.value = data.name || "";
+        categoryId.value = data.category_id || "";
+        flowerType.value = data.flower_type || "";
+        description.value = data.description || "";
+
+        document.getElementById("miniMin").value = data.mini_min;
+        document.getElementById("miniMax").value = data.mini_max;
+        document.getElementById("mediumMin").value = data.medium_min;
+        document.getElementById("mediumMax").value = data.medium_max;
+        document.getElementById("jumboMin").value = data.jumbo_min;
+        document.getElementById("jumboMax").value = data.jumbo_max;
+
+        productFormTitle.textContent = "Edit Produk";
+        productSubmit.textContent = "Simpan Perubahan";
+        productCancel.hidden = false;
+
+        if (data.image_url) {
+          imagePreview.src = data.image_url;
+          uploadPreview.hidden = false;
+          uploadArea.hidden = true;
+          fileName.textContent = "Foto produk saat ini";
+          fileSize.textContent = "Foto tersimpan";
+        } else {
+          uploadPreview.hidden = true;
+          uploadArea.hidden = false;
+        }
+
+        productImage.value = "";
+
+        showMessage("Silakan ubah data produk.", "");
+        productForm.scrollIntoView({ behavior: "smooth" });
+      }
+
+      async function deleteProduct(id) {
+        const confirmation = confirm("Yakin ingin menghapus produk ini?");
+
+        if (!confirmation) return;
+
+        const { data: product, error: readError } = await supabase
+          .from("products")
+          .select("image_url")
+          .eq("id", id)
+          .single();
+
+        if (readError) {
+          showMessage(
+            `Gagal mengambil data produk: ${readError.message}`,
+            "error",
+          );
+          return;
+        }
+
+        const { error } = await supabase
+          .from("products")
+          .delete()
+          .eq("id", id);
+
+        if (error) {
+          showMessage(`Gagal menghapus produk: ${error.message}`, "error");
+          return;
+        }
+
+        if (product.image_url) {
+          await removeProductImage(product.image_url);
+        }
+
+        if (editingProductId === id) {
+          resetProductForm();
+        }
+
+        showMessage("Produk berhasil dihapus.", "success");
+        await loadProducts();
+      }
+
+      productForm.addEventListener("submit", saveProduct);
+      productReset.addEventListener("click", resetProductForm);
+      productCancel.addEventListener("click", resetProductForm);
+
+      searchProduct.addEventListener("input", applyFilters);
+      filterCategory.addEventListener("change", applyFilters);
+      sortProduct.addEventListener("change", applyFilters);
+
+      resetFilter.addEventListener("click", () => {
+        searchProduct.value = "";
+        filterCategory.value = "";
+        sortProduct.value = "newest";
+        applyFilters();
+      });
+
+      uploadArea.addEventListener("click", () => {
+        productImage.click();
+      });
+
+      productImage.addEventListener("change", () => {
+        const file = productImage.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+          showMessage("Format foto harus JPG, PNG, atau WEBP.", "error");
+          productImage.value = "";
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          showMessage("Ukuran foto maksimal 5 MB.", "error");
+          productImage.value = "";
+          return;
+        }
+
+        showMessage("");
+        showImagePreview(file);
+      });
+
+      changeImage.addEventListener("click", () => {
+        productImage.click();
+      });
+
+      removeImage.addEventListener("click", () => {
+        productImage.value = "";
+        clearPreviewObjectUrl();
+
+        if (currentImageUrl) {
+          showImagePreview(null);
+        } else {
+          imagePreview.src = "";
+          uploadPreview.hidden = true;
+          uploadArea.hidden = false;
+        }
+      });
+
+      uploadArea.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+      });
+
+      uploadArea.addEventListener("drop", (event) => {
+        event.preventDefault();
+        uploadArea.classList.remove("dragover");
+
+        const file = event.dataTransfer.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+          showMessage("Format foto harus JPG, PNG, atau WEBP.", "error");
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          showMessage("Ukuran foto maksimal 5 MB.", "error");
+          return;
+        }
+
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        productImage.files = transfer.files;
+
+        showMessage("");
+        showImagePreview(file);
+      });
+
+      productsTable.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+
+        if (action === "edit") {
+          await editProduct(id);
+        }
+
+        if (action === "delete") {
+          await deleteProduct(id);
+        }
+      });
+
+      await loadCategories();
+      await loadProducts();
+    </script>
+  </body>
+</html>

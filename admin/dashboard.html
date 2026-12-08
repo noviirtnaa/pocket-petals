@@ -1,0 +1,225 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin — Pocket Petals</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fff8f9;
+            color: #333;
+            font-family: "Poppins", sans-serif;
+        }
+
+        /* SIDEBAR */
+        #adminSidebar {
+            flex: 0 0 245px;
+            width: 245px;
+            min-height: 100vh;
+            background: #7a1c33;
+        }
+
+        /* Tampilan awal sebelum JavaScript berjalan */
+        .sidebar-initial {
+            width: 245px;
+            min-height: 100vh;
+            background: #7a1c33;
+            padding: 30px 18px;
+        }
+
+        .sidebar-initial-brand {
+            color: #ffffff;
+            font-family: "Playfair Display", serif;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* KONTEN DASHBOARD */
+        .welcome {
+            background: white;
+            border: 1px solid #f9ccd7;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            color: #7a1c33;
+            font-family: "Playfair Display", serif;
+            margin: 0 0 10px;
+        }
+
+        .welcome p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            color: #7a1c33;
+            font-family: "Playfair Display", serif;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .section-title {
+            color: #7a1c33;
+            font-family: "Playfair Display", serif;
+            margin: 28px 0 16px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .menu-card {
+            background: white;
+            border: 1px solid #f9ccd7;
+            border-radius: 12px;
+            padding: 23px;
+            text-decoration: none;
+            color: #333;
+            transition: .2s;
+        }
+
+        .menu-card:hover {
+            border-color: #7a1c33;
+            transform: translateY(-3px);
+        }
+
+        .menu-card h3 {
+            color: #7a1c33;
+            margin: 0 0 9px;
+            font-family: "Playfair Display", serif;
+        }
+
+        .menu-card p {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            .admin-layout {
+                flex-direction: column;
+            }
+
+            #adminSidebar {
+                width: 100%;
+                min-height: auto;
+                flex: none;
+            }
+
+            .sidebar-initial {
+                width: 100%;
+                min-height: auto;
+                padding: 20px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR BERSAMA -->
+        <div id="adminSidebar">
+            <aside class="sidebar-initial">
+                <div class="sidebar-initial-brand">
+                    Pocket Petals
+                </div>
+            </aside>
+        </div>
+
+        <!-- KONTEN DASHBOARD -->
+        <main class="admin-content">
+
+            <div class="topbar">
+                <h1>Dashboard Admin</h1>
+            </div>
+
+            <section class="welcome">
+                <h2>Selamat Datang di Pocket Petals!</h2>
+
+                <p>
+                    Kelola toko bunga Pocket Petals melalui halaman admin.
+                    Kamu dapat mengelola transaksi pelanggan dan katalog
+                    produk buket bunga melalui menu yang tersedia.
+                </p>
+            </section>
+
+            <h2 class="section-title">Menu Pengelolaan</h2>
+
+            <div class="menu-grid">
+
+                <a href="transaksi.html" class="menu-card">
+                    <h3>Kelola Transaksi</h3>
+
+                    <p>
+                        Lihat riwayat pesanan pelanggan, catat transaksi,
+                        dan perbarui status pesanan.
+                    </p>
+                </a>
+
+                <a href="katalog.html" class="menu-card">
+                    <h3>Kelola Katalog</h3>
+
+                    <p>
+                        Tambahkan produk buket, atur harga,
+                        dan kelola foto produk.
+                    </p>
+                </a>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module">
+        import { requireAdmin } from "../js/auth.js";
+        import { renderAdminSidebar } from "../js/admin-sidebar.js";
+
+        const auth = await requireAdmin();
+
+        if (!auth) {
+            throw new Error("Akses admin diperlukan");
+        }
+
+        renderAdminSidebar("dashboard");
+    </script>
+
+</body>
+</html>
