@@ -82,6 +82,11 @@
         opacity: 0.6;
         cursor: not-allowed;
       }
+      .form-error {
+        margin: 12px 0 0;
+        color: #b42318;
+        font-size: 13px;
+      }
       @media (max-width: 540px) {
         .form-grid {
           grid-template-columns: 1fr;
@@ -154,12 +159,14 @@
         </div>
 
         <button type="submit" class="btn-wa" id="submitBtn">Pesan & Lanjut ke WhatsApp</button>
+        <p id="orderError" class="form-error" role="alert" hidden></p>
       </form>
     </div>
 
     <script type="module">
-      import { supabase, ADMIN_WA_NUMBER } from "./js/supabase.js";
+      import { ADMIN_WA_NUMBER } from "./js/supabase.js";
       import { requireAuth } from "./js/auth.js";
+      import { createTransaction } from "./js/transaction-api.js";
 
       const auth = await requireAuth(window.location.href);
       if (!auth) throw new Error("Redirecting to login");
@@ -176,6 +183,8 @@
       document.getElementById("orderForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const btn = document.getElementById("submitBtn");
+        const errorMessage = document.getElementById("orderError");
+        errorMessage.hidden = true;
         btn.disabled = true;
         btn.textContent = "Menyimpan pesanan...";
 
@@ -197,10 +206,14 @@
           status: "menunggu_wa",
         };
 
-        const { error } = await supabase.from("transactions").insert([payload]);
-
-        if (error) {
-          alert("Gagal membuat pesanan: " + error.message);
+        try {
+          await createTransaction(payload);
+        } catch (error) {
+          errorMessage.textContent =
+            error instanceof Error
+              ? `Gagal membuat pesanan: ${error.message}`
+              : "Gagal membuat pesanan. Silakan coba lagi.";
+          errorMessage.hidden = false;
           btn.disabled = false;
           btn.textContent = "Pesan & Lanjut ke WhatsApp";
           return;

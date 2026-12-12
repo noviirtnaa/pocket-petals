@@ -95,8 +95,13 @@
     </div>
 
     <script type="module">
-      import { supabase, ADMIN_WA_NUMBER } from "./js/supabase.js";
+      import { ADMIN_WA_NUMBER } from "./js/supabase.js";
       import { requireAuth, logout } from "./js/auth.js";
+      import { getMyTransactions } from "./js/transaction-api.js";
+      import {
+        escapeHTML,
+        formatTransactionPrice
+      } from "./js/transaction-view.js";
 
       const auth = await requireAuth("my-orders.html");
       if (!auth) throw new Error("Unauthorized");
@@ -104,32 +109,35 @@
       document.getElementById("userGreeting").textContent = `Halo, ${auth.profile?.full_name}`;
       document.getElementById("logoutBtn").addEventListener("click", logout);
 
-      const { data: orders, error } = await supabase.from("transactions").select("*").eq("user_id", auth.user.id).order("created_at", { ascending: false });
-
       const container = document.getElementById("ordersList");
 
-      if (error || !orders.length) {
-        container.innerHTML = `<div class="order-card"><p>Belum ada pesanan. Yuk pilih buket pertamamu di <a href="catalog.html" style="color:#7a1c33;font-weight:600;">Katalog</a>!</p></div>`;
-      } else {
+      function renderOrders(orders) {
+        if (orders.length === 0) {
+          container.innerHTML = `<div class="order-card"><p>Belum ada pesanan. Yuk pilih buket pertamamu di <a href="catalog.html" style="color:#7a1c33;font-weight:600;">Katalog</a>!</p></div>`;
+          return;
+        }
+
         container.innerHTML = orders
           .map((item) => {
-            const waMsg = encodeURIComponent(`Halo Pocket Petals! Saya ingin konfirmasi pesanan *${item.order_code}* (${item.product_name} - ${item.product_size}) a.n ${item.customer_name}.`);
+            const waMsg = encodeURIComponent(
+              `Halo Pocket Petals! Saya ingin konfirmasi pesanan *${item.order_code}* (${item.product_name} - ${item.product_size}) a.n ${item.customer_name}.`
+            );
             return `
           <div class="order-card">
             <div class="order-top">
-              <strong style="color:#7a1c33;">${item.order_code} • ${item.product_name} (${item.product_size})</strong>
-              <span class="badge">${item.status.replace("_", " ")}</span>
+              <strong style="color:#7a1c33;">${escapeHTML(item.order_code)} • ${escapeHTML(item.product_name)} (${escapeHTML(item.product_size)})</strong>
+              <span class="badge">${escapeHTML(item.status.replace("_", " "))}</span>
             </div>
             <div class="order-body">
-              <p><strong>Penerima:</strong> ${item.recipient_name} | <strong>Tanggal:</strong> ${item.order_date} (${item.delivery_method.toUpperCase()})</p>
-              <p><strong>Kustomisasi:</strong> Buket ${item.bouquet_color}, Bunga ${item.flower_color}</p>
-              <p><strong>Ucapan:</strong> "${item.card_message || "-"}"</p>
-              <p style="margin-top: 8px; font-weight: 600; color: #7a1c33;">Estimasi: Rp ${item.price.toLocaleString("id-ID")}</p>
+              <p><strong>Penerima:</strong> ${escapeHTML(item.recipient_name)} | <strong>Tanggal:</strong> ${escapeHTML(item.order_date)} (${escapeHTML(item.delivery_method.toUpperCase())})</p>
+              <p><strong>Kustomisasi:</strong> Buket ${escapeHTML(item.bouquet_color)}, Bunga ${escapeHTML(item.flower_color)}</p>
+              <p><strong>Ucapan:</strong> "${escapeHTML(item.card_message || "-")}"</p>
+              <p style="margin-top: 8px; font-weight: 600; color: #7a1c33;">Estimasi: Rp ${formatTransactionPrice(item.price)}</p>
               ${
                 item.status === "menunggu_wa"
                   ? `
                 <div style="margin-top: 12px;">
-                  <a href="https://wa.me/${ADMIN_WA_NUMBER}?text=${waMsg}" target="_blank" class="btn-sm btn-primary" style="display:inline-block;">Kirim Konfirmasi ke WhatsApp</a>
+                  <a href="https://wa.me/${ADMIN_WA_NUMBER}?text=${escapeHTML(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn-sm btn-primary" style="display:inline-block;">Kirim Konfirmasi ke WhatsApp</a>
                 </div>
               `
                   : ""
@@ -140,6 +148,33 @@
           })
           .join("");
       }
+
+      async function loadOrders() {
+        container.innerHTML = "<p>Memuat riwayat pesanan...</p>";
+
+        try {
+          renderOrders(await getMyTransactions(auth.user.id));
+        } catch (error) {
+          console.error("Gagal memuat riwayat transaksi:", error);
+
+          const message = document.createElement("p");
+          message.setAttribute("role", "alert");
+          message.textContent =
+            error instanceof Error
+              ? `Gagal memuat riwayat pesanan: ${error.message}`
+              : "Gagal memuat riwayat pesanan. Silakan coba lagi.";
+
+          const retryButton = document.createElement("button");
+          retryButton.type = "button";
+          retryButton.className = "btn-sm btn-primary";
+          retryButton.textContent = "Coba Lagi";
+          retryButton.addEventListener("click", loadOrders);
+
+          container.replaceChildren(message, retryButton);
+        }
+      }
+
+      loadOrders();
     </script>
   </body>
 </html>

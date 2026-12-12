@@ -1,0 +1,14 @@
+{
+    "name": "pocket-petals/app",
+    "description": "Pocket Petals PHP OOP modules for products, categories, and transactions",
+    "type": "project",
+    "require": {
+        "php": "^8.1",
+        "ext-curl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "PocketPetals\\Backend\\": "backend/src/"
+        }
+    }
+}

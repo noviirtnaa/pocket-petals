@@ -341,7 +341,15 @@
 
     <script type="module">
 
-        import { supabase } from "../js/supabase.js";
+        import {
+            createTransaction,
+            getAllTransactions,
+            updateTransactionStatus,
+        } from "../js/transaction-api.js";
+        import {
+            escapeHTML,
+            formatTransactionPrice,
+        } from "../js/transaction-view.js";
         import { requireAdmin } from "../js/auth.js";
         import { renderAdminSidebar } from "../js/admin-sidebar.js";
 
@@ -365,17 +373,32 @@
 
         async function loadTransactions() {
 
-            const { data, error } = await supabase
-                .from("transactions")
-                .select("*")
-                .order("created_at", { ascending: false });
+            try {
+                allTransactions = await getAllTransactions();
+            } catch (error) {
+                console.error("Gagal memuat transaksi admin:", error);
+                const tbody = document.getElementById("transactionsBody");
+                const message =
+                    error instanceof Error
+                        ? error.message
+                        : "Terjadi kesalahan saat memuat transaksi.";
 
-            if (error) {
-                alert("Gagal memuat data: " + error.message);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <span role="alert">${escapeHTML(message)}</span>
+                            <button type="button" id="retryTransactions" class="btn-sm btn-primary">
+                                Coba Lagi
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                document
+                    .getElementById("retryTransactions")
+                    .addEventListener("click", loadTransactions);
                 return;
             }
 
-            allTransactions = data;
             renderTable();
         }
 
@@ -422,50 +445,50 @@
                     <tr>
                         <td>
                             <strong style="color:#7a1c33;">
-                                ${t.order_code}
+                                ${escapeHTML(t.order_code)}
                             </strong>
                             <br/>
-                            <small>${t.order_date}</small>
+                            <small>${escapeHTML(t.order_date)}</small>
                         </td>
 
                         <td>
-                            <strong>Pemesan:</strong> ${t.customer_name}
+                            <strong>Pemesan:</strong> ${escapeHTML(t.customer_name)}
                             <br/>
-                            <strong>Penerima:</strong> ${t.recipient_name}
+                            <strong>Penerima:</strong> ${escapeHTML(t.recipient_name)}
                         </td>
 
                         <td>
                             <strong>
-                                ${t.product_name}
+                                ${escapeHTML(t.product_name)}
                             </strong>
-                            (${t.product_size})
+                            (${escapeHTML(t.product_size)})
                             <br/>
 
                             <small>
-                                Buket: ${t.bouquet_color} |
-                                Bunga: ${t.flower_color}
+                                Buket: ${escapeHTML(t.bouquet_color)} |
+                                Bunga: ${escapeHTML(t.flower_color)}
                             </small>
                             <br/>
 
                             <small>
                                 Ucapan:
-                                <em>"${t.card_message || "-"}"</em>
+                                <em>"${escapeHTML(t.card_message || "-")}"</em>
                             </small>
                         </td>
 
                         <td>
                             <span style="text-transform:uppercase; font-weight:600;">
-                                ${t.delivery_method}
+                                ${escapeHTML(t.delivery_method)}
                             </span>
                             <br/>
 
-                            Rp ${t.price.toLocaleString("id-ID")}
+                            Rp ${formatTransactionPrice(t.price)}
                         </td>
 
                         <td>
                             <select
                                 class="status-select"
-                                data-id="${t.id}"
+                                data-id="${escapeHTML(t.id)}"
                                 style="padding:6px; border-radius:6px; border:1px solid #7a1c33; font-weight:600; color:#7a1c33;"
                             >
                                 <option value="menunggu_wa" ${t.status === "menunggu_wa" ? "selected" : ""}>
@@ -501,16 +524,23 @@
 
                     const id = e.target.dataset.id;
                     const newStatus = e.target.value;
+                    const previousStatus = allTransactions.find(
+                        (transaction) => String(transaction.id) === id
+                    )?.status;
+                    select.disabled = true;
 
-                    const { error } = await supabase
-                        .from("transactions")
-                        .update({ status: newStatus })
-                        .eq("id", id);
-
-                    if (error) {
-                        alert("Gagal update status: " + error.message);
-                    } else {
-                        loadTransactions();
+                    try {
+                        await updateTransactionStatus(id, newStatus);
+                        await loadTransactions();
+                    } catch (error) {
+                        select.disabled = false;
+                        select.value = previousStatus;
+                        alert(
+                            "Gagal update status: " +
+                            (error instanceof Error
+                                ? error.message
+                                : "Silakan coba lagi.")
+                        );
                     }
 
                 });
@@ -556,17 +586,25 @@
                     status: document.getElementById("mStatus").value,
                 };
 
-                const { error } = await supabase
-                    .from("transactions")
-                    .insert([payload]);
+                let saveError = null;
+                try {
+                    await createTransaction(payload);
+                } catch (error) {
+                    saveError = error;
+                }
 
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.textContent = "Simpan Transaksi";
                 }
 
-                if (error) {
-                    alert("Gagal menyimpan transaksi: " + error.message);
+                if (saveError) {
+                    alert(
+                        "Gagal menyimpan transaksi: " +
+                        (saveError instanceof Error
+                            ? saveError.message
+                            : "Silakan coba lagi.")
+                    );
                     return;
                 }
 

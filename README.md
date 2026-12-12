@@ -62,6 +62,36 @@ Kelopak & hati jatuh, hati melayang, dua kupu-kupu terbang, stiker goyang di fot
 
 Panduan ukuran (tinggi, lebar, jumlah tangkai, estimasi harga), 13 buket dengan foto asli, pemilih ukuran (Mini/Sedang/Jumbo) yang mengubah harga & jumlah tangkai, dan galeri foto per jenis bunga di `assets/img/flowers/`. Data harga dari `kalkulator_harga_buket_v3.xlsx`; ukuran (cm) dan rentang tangkai adalah perkiraan, ubah di `catalog.html`.
 
+## Modul PHP OOP
+
+Modul PHP berada terpisah di `backend/` dan tidak mengubah alur katalog HTML/JavaScript. `SupabaseRestClient` menangani komunikasi HTTP bersama; repository khusus menangani sumber datanya; service memetakan baris API ke model yang tervalidasi.
+
+Alur transaksi frontend memakai Fetch API di `js/transaction-api.js` untuk checkout, riwayat pelanggan, daftar transaksi admin, dan perubahan status. Request menggunakan access token sesi pengguna agar aturan RLS Supabase tetap berlaku. Modul OOP PHP transaksi berada di namespace `PocketPetals\Backend\` dan menerima access token pemanggil; modul ini belum menggantikan endpoint frontend.
+
+Halaman admin katalog dan kategori juga memakai Fetch API terautentikasi melalui `js/admin-api.js`, `js/admin-catalog-api.js`, dan `js/admin-category-api.js`, termasuk operasi Storage untuk foto produk. Modul PHP menyediakan service/repository OOP untuk CRUD produk dan kategori; frontend tetap berkomunikasi langsung dengan Supabase agar sesi dan RLS yang ada tetap dipakai.
+
+Jalankan `composer install` sekali dari root proyek untuk membuat autoloader. Lalu, atur kredensial Supabase di terminal PowerShell yang sama dan jalankan demo. Ganti nilai contoh dengan URL dan anon key proyek yang sebenarnya; jangan menyalin teks placeholder atau tanda `<` dan `>`:
+
+```powershell
+$env:SUPABASE_URL = "https://<project-ref>.supabase.co"
+$env:SUPABASE_ANON_KEY = "<supabase-anon-key>"
+php backend/demo.php
+```
+
+Demo membaca environment variable proses dan belum memuat file `.env` secara otomatis. Baris `$env:...` adalah perintah PowerShell; jika disimpan ke file `.env`, baris tersebut tidak dijalankan otomatis. Class di namespace `PocketPetals\Backend\` kini dimuat otomatis melalui PSR-4 Composer.
+
+Jalankan pengujian service transaksi menggunakan repository in-memory (tidak menulis ke Supabase):
+
+```powershell
+php backend\tests\TransactionServiceTest.php
+```
+
+Tes service OOP admin katalog dan kategori juga dapat dijalankan secara lokal tanpa menulis ke Supabase:
+
+```powershell
+php backend\tests\AdminCatalogServiceTest.php
+```
+
 ## Catatan
 
 - Tautan media sosial di footer masih ke beranda platform; ganti dengan akun & nomor WhatsApp resmi.

@@ -401,6 +401,10 @@
         font-size: 13px;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       .status-message.error {
         color: #b42336;
       }
@@ -499,6 +503,15 @@
                 <select id="categoryId" required>
                   <option value="">Memuat kategori...</option>
                 </select>
+                <p id="categoryLoadMessage" class="status-message error" role="alert" hidden></p>
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  id="retryCategories"
+                  hidden
+                >
+                  Coba Muat Kategori Lagi
+                </button>
               </div>
 
               <div class="field">
@@ -668,7 +681,7 @@
               </button>
             </div>
 
-            <p id="productMessage" class="status-message"></p>
+            <p id="productMessage" class="status-message" role="alert"></p>
           </form>
         </section>
 
@@ -744,7 +757,16 @@
     <script type="module">
       import { requireAdmin } from "../js/auth.js";
       import { renderAdminSidebar } from "../js/admin-sidebar.js";
-      import { supabase } from "../js/supabase.js";
+      import {
+        deleteAdminProduct,
+        deleteProductImage,
+        getAdminProduct,
+        getAdminProducts,
+        saveAdminProduct,
+        uploadProductImage,
+      } from "../js/admin-catalog-api.js";
+      import { getAdminCategories } from "../js/admin-category-api.js";
+      import { escapeHTML } from "../js/view-utils.js";
 
       const auth = await requireAdmin();
 
@@ -767,6 +789,8 @@
       const productSubmit = document.getElementById("productSubmit");
       const productCancel = document.getElementById("productCancel");
       const productReset = document.getElementById("productReset");
+      const categoryLoadMessage = document.getElementById("categoryLoadMessage");
+      const retryCategories = document.getElementById("retryCategories");
 
       const searchProduct = document.getElementById("searchProduct");
       const filterCategory = document.getElementById("filterCategory");
@@ -786,20 +810,6 @@
       let previewObjectUrl = null;
       let allProducts = [];
 
-      function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, (character) => {
-          const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;",
-          };
-
-          return entities[character];
-        });
-      }
-
       function showMessage(message, type = "") {
         productMessage.textContent = message;
         productMessage.className = `status-message ${type}`;
@@ -815,54 +825,6 @@
 
       function formatPrice(min, max) {
         return `${formatRupiah(min)} - ${formatRupiah(max)}`;
-      }
-
-      function getStoragePath(imageUrl) {
-        if (!imageUrl) return null;
-
-        const marker = "/product-images/";
-        const index = imageUrl.indexOf(marker);
-
-        if (index === -1) return null;
-
-        return decodeURIComponent(
-          imageUrl.substring(index + marker.length).split("?")[0],
-        );
-      }
-
-      async function uploadProductImage(file) {
-        const extension = file.name.split(".").pop().toLowerCase();
-        const filePath = `${crypto.randomUUID()}.${extension}`;
-
-        const { error } = await supabase.storage
-          .from("product-images")
-          .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: file.type,
-          });
-
-        if (error) throw error;
-
-        const { data } = supabase.storage
-          .from("product-images")
-          .getPublicUrl(filePath);
-
-        return data.publicUrl;
-      }
-
-      async function removeProductImage(imageUrl) {
-        const path = getStoragePath(imageUrl);
-
-        if (!path) return;
-
-        const { error } = await supabase.storage
-          .from("product-images")
-          .remove([path]);
-
-        if (error) {
-          console.error("Gagal menghapus foto produk:", error.message);
-        }
       }
 
       function clearPreviewObjectUrl() {
@@ -905,53 +867,60 @@
       }
 
       async function loadCategories() {
-        const { data, error } = await supabase
-          .from("categories")
-          .select("id, name")
-          .order("name", { ascending: true });
+        retryCategories.hidden = true;
+        categoryLoadMessage.hidden = true;
+        categoryId.disabled = true;
+        categoryId.innerHTML = '<option value="">Memuat kategori...</option>';
 
-        if (error) {
+        try {
+          const data = await getAdminCategories();
+
+          if (data.length === 0) {
+            categoryId.innerHTML =
+              '<option value="">Belum ada kategori</option>';
+            filterCategory.innerHTML =
+              '<option value="">Semua Kategori</option>';
+            return;
+          }
+
+          categoryId.innerHTML = `
+            <option value="">Pilih kategori</option>
+            ${data
+              .map(
+                (category) => `
+                  <option value="${escapeHTML(category.id)}">
+                    ${escapeHTML(category.name)}
+                  </option>
+                `,
+              )
+              .join("")}
+          `;
+
+          filterCategory.innerHTML = `
+            <option value="">Semua Kategori</option>
+            ${data
+              .map(
+                (category) => `
+                  <option value="${escapeHTML(category.id)}">
+                    ${escapeHTML(category.name)}
+                  </option>
+                `,
+              )
+              .join("")}
+          `;
+          categoryId.disabled = false;
+        } catch (error) {
           categoryId.innerHTML =
             '<option value="">Gagal memuat kategori</option>';
           filterCategory.innerHTML =
             '<option value="">Semua Kategori</option>';
-          showMessage(`Gagal memuat kategori: ${error.message}`, "error");
-          return;
+          categoryLoadMessage.textContent =
+            error instanceof Error
+              ? `Gagal memuat kategori: ${error.message}`
+              : "Gagal memuat kategori. Silakan coba lagi.";
+          categoryLoadMessage.hidden = false;
+          retryCategories.hidden = false;
         }
-
-        if (!data || data.length === 0) {
-          categoryId.innerHTML =
-            '<option value="">Belum ada kategori</option>';
-          filterCategory.innerHTML =
-            '<option value="">Semua Kategori</option>';
-          return;
-        }
-
-        categoryId.innerHTML = `
-          <option value="">Pilih kategori produk</option>
-          ${data
-            .map(
-              (category) => `
-                <option value="${escapeHTML(category.id)}">
-                  ${escapeHTML(category.name)}
-                </option>
-              `,
-            )
-            .join("")}
-        `;
-
-        filterCategory.innerHTML = `
-          <option value="">Semua Kategori</option>
-          ${data
-            .map(
-              (category) => `
-                <option value="${escapeHTML(category.id)}">
-                  ${escapeHTML(category.name)}
-                </option>
-              `,
-            )
-            .join("")}
-        `;
       }
 
       function renderProducts(products) {
@@ -1055,26 +1024,30 @@
           </tr>
         `;
 
-        const { data, error } = await supabase
-          .from("products")
-          .select("*, category:categories(name)")
-          .order("created_at", { ascending: false });
-
-        if (error) {
+        try {
+          allProducts = await getAdminProducts();
+          applyFilters();
+        } catch (error) {
+          console.error("Gagal memuat produk admin:", error);
           productsTable.innerHTML = `
             <tr>
-              <td colspan="7" class="empty-message">
-                Gagal memuat produk: ${escapeHTML(error.message)}
+              <td colspan="7" class="empty-message" role="alert">
+                ${escapeHTML(
+                  error instanceof Error
+                    ? error.message
+                    : "Gagal memuat produk. Silakan coba lagi.",
+                )}
+                <button type="button" class="btn btn-outline" id="retryProducts">
+                  Coba Lagi
+                </button>
               </td>
             </tr>
           `;
-
           productCount.textContent = "Gagal memuat produk";
-          return;
+          document
+            .getElementById("retryProducts")
+            .addEventListener("click", loadProducts);
         }
-
-        allProducts = data || [];
-        applyFilters();
       }
 
       function resetProductForm() {
@@ -1159,62 +1132,72 @@
         let newImageUrl = currentImageUrl;
 
         try {
-          if (file) {
-            newImageUrl = await uploadProductImage(file);
-          }
-
-          const productData = {
-            category_id: selectedCategory,
-            name,
-            flower_type: flower,
-            description: detail,
-            image_url: newImageUrl,
-            mini_min: miniMin,
-            mini_max: miniMax,
-            medium_min: mediumMin,
-            medium_max: mediumMax,
-            jumbo_min: jumboMin,
-            jumbo_max: jumboMax,
-          };
-
-          let result;
-
-          if (editingProductId) {
-            result = await supabase
-              .from("products")
-              .update(productData)
-              .eq("id", editingProductId);
-          } else {
-            result = await supabase
-              .from("products")
-              .insert([productData]);
-          }
-
-          if (result.error) {
-            if (file && newImageUrl !== oldImageUrl) {
-              await removeProductImage(newImageUrl);
+          try {
+            if (file) {
+              newImageUrl = await uploadProductImage(file);
             }
 
-            throw result.error;
+            const productData = {
+              category_id: selectedCategory,
+              name,
+              flower_type: flower,
+              description: detail,
+              image_url: newImageUrl,
+              mini_min: miniMin,
+              mini_max: miniMax,
+              medium_min: mediumMin,
+              medium_max: mediumMax,
+              jumbo_min: jumboMin,
+              jumbo_max: jumboMax,
+            };
+
+            await saveAdminProduct(editingProductId, productData);
+          } catch (error) {
+            let cleanupMessage = "";
+
+            if (file && newImageUrl && newImageUrl !== oldImageUrl) {
+              try {
+                await deleteProductImage(newImageUrl);
+              } catch (cleanupError) {
+                console.error("Gagal membersihkan foto produk baru:", cleanupError);
+                cleanupMessage =
+                  " Foto yang sempat diunggah juga gagal dibersihkan.";
+              }
+            }
+
+            showMessage(
+              `Gagal menyimpan produk: ${
+                error instanceof Error ? error.message : "Silakan coba lagi."
+              }${cleanupMessage}`,
+              "error",
+            );
+            return;
           }
 
+          let cleanupWarning = "";
+
           if (file && oldImageUrl) {
-            await removeProductImage(oldImageUrl);
+            try {
+              await deleteProductImage(oldImageUrl);
+            } catch (error) {
+              console.error("Gagal menghapus foto produk sebelumnya:", error);
+              cleanupWarning =
+                " Produk tersimpan, tetapi foto sebelumnya gagal dihapus.";
+            }
           }
 
           resetProductForm();
 
           showMessage(
-            wasEditing
-              ? "Produk berhasil diperbarui."
-              : "Produk berhasil ditambahkan.",
-            "success",
+            `${
+              wasEditing
+                ? "Produk berhasil diperbarui."
+                : "Produk berhasil ditambahkan."
+            }${cleanupWarning}`,
+            cleanupWarning ? "error" : "success",
           );
 
           await loadProducts();
-        } catch (error) {
-          console.error(error);
-          showMessage(`Gagal menyimpan produk: ${error.message}`, "error");
         } finally {
           productSubmit.disabled = false;
           productSubmit.textContent = editingProductId
@@ -1224,15 +1207,15 @@
       }
 
       async function editProduct(id) {
-        const { data, error } = await supabase
-          .from("products")
-          .select("*")
-          .eq("id", id)
-          .single();
+        let data;
 
-        if (error) {
+        try {
+          data = await getAdminProduct(id);
+        } catch (error) {
           showMessage(
-            `Gagal mengambil data produk: ${error.message}`,
+            `Gagal mengambil data produk: ${
+              error instanceof Error ? error.message : "Silakan coba lagi."
+            }`,
             "error",
           );
           return;
@@ -1281,45 +1264,48 @@
 
         if (!confirmation) return;
 
-        const { data: product, error: readError } = await supabase
-          .from("products")
-          .select("image_url")
-          .eq("id", id)
-          .single();
+        let product;
 
-        if (readError) {
+        try {
+          product = await getAdminProduct(id);
+          await deleteAdminProduct(id);
+        } catch (error) {
           showMessage(
-            `Gagal mengambil data produk: ${readError.message}`,
+            `Gagal menghapus produk: ${
+              error instanceof Error ? error.message : "Silakan coba lagi."
+            }`,
             "error",
           );
           return;
         }
 
-        const { error } = await supabase
-          .from("products")
-          .delete()
-          .eq("id", id);
-
-        if (error) {
-          showMessage(`Gagal menghapus produk: ${error.message}`, "error");
-          return;
-        }
+        let cleanupWarning = "";
 
         if (product.image_url) {
-          await removeProductImage(product.image_url);
+          try {
+            await deleteProductImage(product.image_url);
+          } catch (error) {
+            console.error("Gagal menghapus foto produk:", error);
+            cleanupWarning =
+              " Produk terhapus, tetapi foto tersimpan gagal dihapus.";
+          }
         }
 
         if (editingProductId === id) {
           resetProductForm();
         }
 
-        showMessage("Produk berhasil dihapus.", "success");
+        showMessage(
+          `Produk berhasil dihapus.${cleanupWarning}`,
+          cleanupWarning ? "error" : "success",
+        );
         await loadProducts();
       }
 
       productForm.addEventListener("submit", saveProduct);
       productReset.addEventListener("click", resetProductForm);
       productCancel.addEventListener("click", resetProductForm);
+      retryCategories.addEventListener("click", loadCategories);
 
       searchProduct.addEventListener("input", applyFilters);
       filterCategory.addEventListener("change", applyFilters);

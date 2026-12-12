@@ -327,7 +327,7 @@
             </button>
           </div>
 
-          <p id="categoryMessage" class="status-message"></p>
+          <p id="categoryMessage" class="status-message" role="alert"></p>
         </form>
       </section>
 
@@ -382,7 +382,14 @@
   <script type="module">
     import { requireAdmin } from "../js/auth.js";
     import { renderAdminSidebar } from "../js/admin-sidebar.js";
-    import { supabase } from "../js/supabase.js";
+    import {
+      deleteAdminCategory,
+      getAdminCategories,
+      getAdminCategory,
+      getCategoryProductCount,
+      saveAdminCategory,
+    } from "../js/admin-category-api.js";
+    import { escapeHTML } from "../js/view-utils.js";
 
     const auth = await requireAdmin();
 
@@ -412,20 +419,6 @@
     function showMessage(message, type = "") {
       categoryMessage.textContent = message;
       categoryMessage.className = `status-message ${type}`;
-    }
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (character) => {
-        const entities = {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;",
-        };
-
-        return entities[character];
-      });
     }
 
     function resetCategoryForm() {
@@ -504,26 +497,30 @@
         </tr>
       `;
 
-      const { data, error } = await supabase
-        .from("categories")
-        .select("id, name, description, created_at")
-        .order("created_at", { ascending: true });
-
-      if (error) {
+      try {
+        allCategories = await getAdminCategories();
+        applySearch();
+      } catch (error) {
+        console.error("Gagal memuat kategori admin:", error);
         categoriesTable.innerHTML = `
           <tr>
-            <td colspan="4" class="empty-message">
-              Gagal memuat kategori: ${escapeHTML(error.message)}
+            <td colspan="4" class="empty-message" role="alert">
+              ${escapeHTML(
+                error instanceof Error
+                  ? error.message
+                  : "Gagal memuat kategori. Silakan coba lagi.",
+              )}
+              <button type="button" class="btn btn-outline" id="retryCategories">
+                Coba Lagi
+              </button>
             </td>
           </tr>
         `;
-
         categoryCount.textContent = "Gagal memuat kategori";
-        return;
+        document
+          .getElementById("retryCategories")
+          .addEventListener("click", loadCategories);
       }
-
-      allCategories = data || [];
-      applySearch();
     }
 
     async function saveCategory(event) {
@@ -548,20 +545,7 @@
       };
 
       try {
-        let result;
-
-        if (editingCategoryId) {
-          result = await supabase
-            .from("categories")
-            .update(categoryData)
-            .eq("id", editingCategoryId);
-        } else {
-          result = await supabase
-            .from("categories")
-            .insert([categoryData]);
-        }
-
-        if (result.error) throw result.error;
+        await saveAdminCategory(editingCategoryId, categoryData);
 
         resetCategoryForm();
 
@@ -585,14 +569,17 @@
     }
 
     async function editCategory(id) {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("id, name, description")
-        .eq("id", id)
-        .single();
+      let data;
 
-      if (error) {
-        showMessage(`Gagal mengambil kategori: ${error.message}`, "error");
+      try {
+        data = await getAdminCategory(id);
+      } catch (error) {
+        showMessage(
+          `Gagal mengambil kategori: ${
+            error instanceof Error ? error.message : "Silakan coba lagi."
+          }`,
+          "error",
+        );
         return;
       }
 
@@ -610,33 +597,36 @@
     }
 
     async function deleteCategory(id) {
-      const { count, error: countError } = await supabase
-        .from("products")
-        .select("id", { count: "exact", head: true })
-        .eq("category_id", id);
+      let productCount;
 
-      if (countError) {
+      try {
+        productCount = await getCategoryProductCount(id);
+      } catch (error) {
         showMessage(
-          `Gagal memeriksa produk terkait: ${countError.message}`,
-          "error"
+          `Gagal memeriksa produk terkait: ${
+            error instanceof Error ? error.message : "Silakan coba lagi."
+          }`,
+          "error",
         );
         return;
       }
 
-      if (count > 0) {
+      if (productCount > 0) {
         alert("Kategori tidak dapat dihapus karena masih digunakan oleh produk.");
         return;
       }
 
       if (!confirm("Yakin ingin menghapus kategori ini?")) return;
 
-      const { error } = await supabase
-        .from("categories")
-        .delete()
-        .eq("id", id);
-
-      if (error) {
-        showMessage(`Gagal menghapus kategori: ${error.message}`, "error");
+      try {
+        await deleteAdminCategory(id);
+      } catch (error) {
+        showMessage(
+          `Gagal menghapus kategori: ${
+            error instanceof Error ? error.message : "Silakan coba lagi."
+          }`,
+          "error",
+        );
         return;
       }
 
