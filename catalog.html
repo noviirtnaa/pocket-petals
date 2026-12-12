@@ -14,7 +14,303 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* PENCARIAN DAN FILTER KATALOG */
+    .catalog-controls {
+      width: 100%;
+      max-width: 900px;
+      margin: 30px auto 34px;
+    }
+
+    .catalog-controls__title {
+      margin: 0 0 16px;
+      color: #7a1c33;
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .catalog-controls__row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* SEARCH */
+    .catalog-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+      min-height: 54px;
+      padding: 0 17px;
+      border: 1px solid #ead8de;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 7px 22px rgba(122, 28, 51, .055);
+      box-sizing: border-box;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .catalog-search:focus-within {
+      border-color: #a34b64;
+      box-shadow: 0 0 0 4px rgba(122, 28, 51, .07);
+    }
+
+    .catalog-search__icon {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      margin-right: 12px;
+      color: #9a6878;
+    }
+
+    .catalog-search input,
+    .catalog-search input[type="search"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 52px;
+      margin: 0;
+      padding: 0;
+      border: 0 !important;
+      border-radius: 0;
+      outline: none !important;
+      background: transparent !important;
+      color: #33252a;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      box-shadow: none !important;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .catalog-search input::-webkit-search-decoration,
+    .catalog-search input::-webkit-search-cancel-button,
+    .catalog-search input::-webkit-search-results-button,
+    .catalog-search input::-webkit-search-results-decoration {
+      display: none;
+    }
+
+    .catalog-search input::placeholder {
+      color: #a58d95;
+      opacity: 1;
+    }
+
+    /* TOMBOL IKON FILTER */
+    .catalog-filter {
+      position: relative;
+      flex: 0 0 auto;
+      z-index: 10;
+    }
+
+    .catalog-filter__trigger {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      padding: 0;
+      border: 1px solid #ead8de;
+      border-radius: 15px;
+      background: #fff;
+      color: #7a1c33;
+      cursor: pointer;
+      box-shadow: 0 7px 22px rgba(122, 28, 51, .055);
+      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .catalog-filter__trigger:hover,
+    .catalog-filter.is-open .catalog-filter__trigger {
+      border-color: #b9788c;
+      background: #fff8fa;
+      box-shadow: 0 0 0 4px rgba(122, 28, 51, .06);
+    }
+
+    .catalog-filter__trigger:focus-visible {
+      outline: 2px solid #7a1c33;
+      outline-offset: 3px;
+    }
+
+    .catalog-filter__trigger svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .catalog-filter__indicator {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7a1c33;
+      display: none;
+    }
+
+    .catalog-filter.has-selection .catalog-filter__indicator {
+      display: block;
+    }
+
+    /* PANEL FILTER */
+    .catalog-filter__panel {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      width: 310px;
+      max-width: calc(100vw - 40px);
+      display: none;
+      padding: 19px;
+      border: 1px solid #f0dfe4;
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 14px 38px rgba(78, 29, 45, .15);
+      box-sizing: border-box;
+      animation: filterPanelIn .18s ease;
+    }
+
+    .catalog-filter.is-open .catalog-filter__panel {
+      display: block;
+    }
+
+    @keyframes filterPanelIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .catalog-filter__section + .catalog-filter__section {
+      margin-top: 19px;
+      padding-top: 17px;
+      border-top: 1px solid #f1e5e9;
+    }
+
+    .catalog-filter__heading {
+      margin: 0 0 10px;
+      color: #7a1c33;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .catalog-filter__options {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .catalog-filter__option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 39px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #49343c;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease;
+    }
+
+    .catalog-filter__option:hover {
+      background: #fff3f6;
+      color: #7a1c33;
+    }
+
+    .catalog-filter__option.is-selected {
+      background: #f9e9ee;
+      color: #7a1c33;
+      font-weight: 500;
+    }
+
+    .catalog-filter__check {
+      display: none;
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      color: #7a1c33;
+    }
+
+    .catalog-filter__option.is-selected .catalog-filter__check {
+      display: block;
+    }
+
+    .catalog-search__status {
+      margin: 13px 0 0;
+      color: #7a1c33;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .pcard[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .catalog-controls {
+        margin: 24px auto 28px;
+      }
+
+      .catalog-controls__title {
+        margin-bottom: 13px;
+        font-size: 19px;
+      }
+
+      .catalog-controls__row {
+        gap: 9px;
+      }
+
+      .catalog-search {
+        min-height: 50px;
+        padding: 0 13px;
+        border-radius: 13px;
+      }
+
+      .catalog-search__icon {
+        width: 19px;
+        height: 19px;
+        margin-right: 9px;
+      }
+
+      .catalog-search input,
+      .catalog-search input[type="search"] {
+        height: 48px;
+        font-size: 11px;
+      }
+
+      .catalog-filter__trigger {
+        width: 50px;
+        height: 50px;
+        border-radius: 13px;
+      }
+
+      .catalog-filter__panel {
+        width: 290px;
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <a class="skip-link" href="#main">Lewati ke konten</a>
 
@@ -113,7 +409,7 @@
           <div>
             <h2 class="section__title reveal">Pilih Buketmu</h2>
             <p class="section__sub reveal">
-              Pilih Mini, Sedang, atau Jumbo untuk melihat kisaran harga produk.
+              Pilih Mini, Sedang, atau Jumbo untuk melihat kisaran harga.
             </p>
           </div>
 
@@ -123,6 +419,112 @@
             <button type="button" class="seg__btn" data-size="1">Sedang</button>
             <button type="button" class="seg__btn" data-size="2">Jumbo</button>
           </div>
+        </div>
+
+        <!-- PENCARIAN DAN FILTER -->
+        <div class="catalog-controls">
+          <h3 class="catalog-controls__title">Temukan Buket Favoritmu</h3>
+
+          <div class="catalog-controls__row">
+
+            <!-- SEARCH -->
+            <div class="catalog-search">
+              <svg class="catalog-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 4.5 4.5"></path>
+              </svg>
+
+              <input
+                type="search"
+                id="productSearch"
+                placeholder="Cari produk yang kamu inginkan..."
+                autocomplete="off"
+                aria-label="Cari produk berdasarkan nama, jenis bunga, kategori, atau deskripsi"
+              >
+            </div>
+
+            <!-- SATU TOMBOL FILTER -->
+            <div class="catalog-filter" id="catalogFilter">
+              <button
+                type="button"
+                class="catalog-filter__trigger"
+                id="filterTrigger"
+                aria-label="Buka filter kategori dan pengurutan"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="filterPanel"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 7h16"></path>
+                  <path d="M7 12h10"></path>
+                  <path d="M10 17h4"></path>
+                  <circle cx="8" cy="7" r="1.5" fill="#fff" stroke="currentColor"></circle>
+                  <circle cx="15" cy="12" r="1.5" fill="#fff" stroke="currentColor"></circle>
+                  <circle cx="12" cy="17" r="1.5" fill="#fff" stroke="currentColor"></circle>
+                </svg>
+                <span class="catalog-filter__indicator"></span>
+              </button>
+
+              <!-- PANEL FILTER -->
+              <div class="catalog-filter__panel" id="filterPanel">
+
+                <!-- FILTER KATEGORI -->
+                <div class="catalog-filter__section">
+                  <h4 class="catalog-filter__heading">Kategori Bunga</h4>
+
+                  <div
+                    class="catalog-filter__options"
+                    id="categoryMenu"
+                    role="group"
+                    aria-label="Pilih kategori bunga"
+                  >
+                    <button
+                      type="button"
+                      class="catalog-filter__option is-selected"
+                      data-category=""
+                      aria-pressed="true"
+                    >
+                      <span>Semua Kategori</span>
+                      <svg class="catalog-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- PENGURUTAN -->
+                <div class="catalog-filter__section">
+                  <h4 class="catalog-filter__heading">Urutkan Berdasarkan</h4>
+
+                  <div class="catalog-filter__options" id="sortMenu" role="group" aria-label="Urutkan produk">
+                    <button type="button" class="catalog-filter__option is-selected" data-sort="newest" aria-pressed="true">
+                      <span>Terbaru</span>
+                      <svg class="catalog-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6"></path>
+                      </svg>
+                    </button>
+
+                    <button type="button" class="catalog-filter__option" data-sort="lowest" aria-pressed="false">
+                      <span>Harga Terendah</span>
+                      <svg class="catalog-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6"></path>
+                      </svg>
+                    </button>
+
+                    <button type="button" class="catalog-filter__option" data-sort="highest" aria-pressed="false">
+                      <span>Harga Tertinggi</span>
+                      <svg class="catalog-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <p class="catalog-search__status" id="searchStatus" role="status" aria-live="polite" hidden></p>
         </div>
 
         <div class="grid grid--cat" id="productCatalog">
@@ -240,7 +642,6 @@
 
   <!-- ANIMASI -->
   <div class="fx" id="fx" aria-hidden="true"></div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
@@ -249,6 +650,17 @@
     import { supabase } from './js/supabase.js';
 
     const productCatalog = document.getElementById('productCatalog');
+    const productSearch = document.getElementById('productSearch');
+    const searchStatus = document.getElementById('searchStatus');
+
+    const catalogFilter = document.getElementById('catalogFilter');
+    const filterTrigger = document.getElementById('filterTrigger');
+    const categoryMenu = document.getElementById('categoryMenu');
+    const sortMenu = document.getElementById('sortMenu');
+
+    let selectedCategory = '';
+    let selectedSort = 'newest';
+    let allProducts = [];
 
     const sizeMap = [
       { label: 'Mini', parameter: 'Small (S)', min: 'mini_min', max: 'mini_max' },
@@ -296,6 +708,38 @@
       return `${formatRupiah(min)} – ${formatRupiah(max)}`;
     }
 
+    // MENGURUTKAN PRODUK
+    function sortProducts(products) {
+      const sortedProducts = [...products];
+
+      sortedProducts.sort((a, b) => {
+        if (selectedSort === 'lowest') {
+          const priceA = a.mini_min;
+          const priceB = b.mini_min;
+
+          if (priceA === null || priceA === undefined) return 1;
+          if (priceB === null || priceB === undefined) return -1;
+
+          return Number(priceA) - Number(priceB);
+        }
+
+        if (selectedSort === 'highest') {
+          const priceA = a.mini_min;
+          const priceB = b.mini_min;
+
+          if (priceA === null || priceA === undefined) return 1;
+          if (priceB === null || priceB === undefined) return -1;
+
+          return Number(priceB) - Number(priceA);
+        }
+
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
+
+      return sortedProducts;
+    }
+
+    // MENAMPILKAN PRODUK
     function renderProducts(products) {
       if (!products || products.length === 0) {
         productCatalog.innerHTML = `
@@ -304,14 +748,26 @@
         return;
       }
 
-      productCatalog.innerHTML = products.map((product, index) => {
+      productCatalog.innerHTML = products.map((product) => {
         const name = escapeHTML(product.name);
         const category = escapeHTML(getCategoryName(product));
         const description = escapeHTML(product.description || 'Buket bunga pilihan Pocket Petals.');
         const image = product.image_url ? escapeHTML(product.image_url) : '';
 
+        const searchableText = escapeHTML([
+          product.name,
+          getCategoryName(product),
+          product.flower_type,
+          product.description
+        ].join(' '));
+
         return `
-          <article class="card pcard" data-product-id="${escapeHTML(product.id)}">
+          <article
+            class="card pcard"
+            data-product-id="${escapeHTML(product.id)}"
+            data-category="${category}"
+            data-search="${searchableText}"
+          >
             <div class="card__img">
               ${
                 image
@@ -370,13 +826,11 @@
         buttons.forEach((button) => {
           button.addEventListener('click', () => {
             const sizeIndex = Number(button.dataset.i);
-            const size = sizeMap[sizeIndex];
 
             buttons.forEach((item) => item.classList.remove('is-on'));
             button.classList.add('is-on');
 
             output.textContent = getPriceText(product, sizeIndex);
-
             card.dataset.selectedSize = sizeIndex;
           });
         });
@@ -421,6 +875,150 @@
       });
     }
 
+    // MEMUAT PILIHAN KATEGORI
+    function loadCategoryOptions(products) {
+      const categories = [...new Set(
+        products.map((product) => getCategoryName(product))
+      )].sort((a, b) => a.localeCompare(b, 'id'));
+
+      categoryMenu.innerHTML = `
+        <button
+          type="button"
+          class="catalog-filter__option is-selected"
+          data-category=""
+          aria-pressed="true"
+        >
+          <span>Semua Kategori</span>
+          <svg class="catalog-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 12 4 4L19 6"></path>
+          </svg>
+        </button>
+        ${categories.map((category) => `
+          <button
+            type="button"
+            class="catalog-filter__option"
+            data-category="${escapeHTML(category)}"
+            aria-pressed="false"
+          >
+            <span>${escapeHTML(category)}</span>
+            <svg class="catalog-filter__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 4 4L19 6"></path>
+            </svg>
+          </button>
+        `).join('')}
+      `;
+
+      categoryMenu.querySelectorAll('.catalog-filter__option').forEach((option) => {
+        option.addEventListener('click', () => {
+          selectedCategory = option.dataset.category;
+
+          categoryMenu.querySelectorAll('.catalog-filter__option').forEach((item) => {
+            const isSelected = item.dataset.category === selectedCategory;
+
+            item.classList.toggle('is-selected', isSelected);
+            item.setAttribute('aria-pressed', String(isSelected));
+          });
+
+          updateFilterIndicator();
+          filterProducts();
+        });
+      });
+    }
+
+    // MEMPERBARUI INDIKATOR FILTER
+    function updateFilterIndicator() {
+      const hasSelection = selectedCategory !== '' || selectedSort !== 'newest';
+
+      catalogFilter.classList.toggle('has-selection', hasSelection);
+    }
+
+    // MEMBUKA DAN MENUTUP PANEL FILTER
+    function openFilterPanel() {
+      catalogFilter.classList.add('is-open');
+      filterTrigger.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeFilterPanel() {
+      catalogFilter.classList.remove('is-open');
+      filterTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    filterTrigger.addEventListener('click', () => {
+      if (catalogFilter.classList.contains('is-open')) {
+        closeFilterPanel();
+      } else {
+        openFilterPanel();
+      }
+    });
+
+    // PILIH PENGURUTAN
+    sortMenu.querySelectorAll('.catalog-filter__option').forEach((option) => {
+      option.addEventListener('click', () => {
+        selectedSort = option.dataset.sort;
+
+        sortMenu.querySelectorAll('.catalog-filter__option').forEach((item) => {
+          const isSelected = item === option;
+
+          item.classList.toggle('is-selected', isSelected);
+          item.setAttribute('aria-pressed', String(isSelected));
+        });
+
+        updateFilterIndicator();
+        filterProducts();
+      });
+    });
+
+    // MENUTUP PANEL SAAT KLIK DI LUAR
+    document.addEventListener('click', (event) => {
+      if (!catalogFilter.contains(event.target)) {
+        closeFilterPanel();
+      }
+    });
+
+    // MENUTUP PANEL DENGAN ESCAPE
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && catalogFilter.classList.contains('is-open')) {
+        closeFilterPanel();
+        filterTrigger.focus();
+      }
+    });
+
+    // PENCARIAN, FILTER, DAN PENGURUTAN
+    function filterProducts() {
+      const keyword = productSearch.value.trim().toLowerCase();
+
+      const filteredProducts = allProducts.filter((product) => {
+        const searchableText = [
+          product.name,
+          getCategoryName(product),
+          product.flower_type,
+          product.description
+        ].join(' ').toLowerCase();
+
+        const matchesKeyword = searchableText.includes(keyword);
+        const matchesCategory = !selectedCategory ||
+          getCategoryName(product).toLowerCase() === selectedCategory.toLowerCase();
+
+        return matchesKeyword && matchesCategory;
+      });
+
+      const sortedProducts = sortProducts(filteredProducts);
+
+      renderProducts(sortedProducts);
+
+      if (keyword || selectedCategory) {
+        searchStatus.textContent = sortedProducts.length > 0
+          ? `${sortedProducts.length} produk ditemukan.`
+          : 'Produk yang kamu cari belum ditemukan.';
+
+        searchStatus.hidden = false;
+      } else {
+        searchStatus.textContent = '';
+        searchStatus.hidden = true;
+      }
+    }
+
+    // MEMUAT PRODUK DARI SUPABASE
     async function loadProducts() {
       const { data, error } = await supabase
         .from('products')
@@ -436,6 +1034,7 @@
           medium_max,
           jumbo_min,
           jumbo_max,
+          created_at,
           category:categories(name)
         `)
         .eq('is_active', true)
@@ -452,7 +1051,11 @@
         return;
       }
 
-      renderProducts(data);
+      allProducts = data || [];
+
+      loadCategoryOptions(allProducts);
+      filterProducts();
+      updateFilterIndicator();
     }
 
     // PILIH UKURAN UNTUK SELURUH KARTU
@@ -490,6 +1093,8 @@
         });
       });
     });
+
+    productSearch.addEventListener('input', filterProducts);
 
     loadProducts();
   </script>

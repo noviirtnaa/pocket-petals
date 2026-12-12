@@ -23,6 +23,8 @@ export function renderAdminSidebar(activePage) {
                 width: 245px;
                 min-height: 100vh;
                 background: #7a1c33;
+                position: relative;
+                z-index: 1001;
             }
 
             #adminSidebar:empty::before {
@@ -125,6 +127,25 @@ export function renderAdminSidebar(activePage) {
                 animation: pageFadeIn 0.35s ease;
             }
 
+            .sidebar-toggle {
+                display: none;
+                width: 44px;
+                height: 44px;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid #f1d5dc;
+                border-radius: 10px;
+                background: #ffffff;
+                color: #7a1c33;
+                font-size: 24px;
+                cursor: pointer;
+                margin-bottom: 20px;
+            }
+
+            .sidebar-overlay {
+                display: none;
+            }
+
             @keyframes pageFadeIn {
                 from {
                     opacity: 0;
@@ -150,25 +171,36 @@ export function renderAdminSidebar(activePage) {
 
             @media (max-width: 700px) {
                 .admin-layout {
-                    flex-direction: column;
+                    display: block;
                 }
 
                 #adminSidebar {
-                    width: 100%;
-                    min-height: auto;
-                    flex: none;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 260px;
+                    height: 100vh;
+                    min-height: 100vh;
+                    transform: translateX(-100%);
+                    transition: transform 0.3s ease;
+                    z-index: 1002;
+                }
+
+                #adminSidebar.sidebar-open {
+                    transform: translateX(0);
                 }
 
                 .admin-sidebar {
                     width: 100%;
-                    height: auto;
-                    min-height: auto;
-                    position: static;
-                    padding: 20px;
+                    height: 100%;
+                    min-height: 100vh;
+                    position: relative;
+                    padding: 25px 18px;
+                    overflow-y: auto;
                 }
 
                 .sidebar-brand {
-                    margin-bottom: 20px;
+                    margin-bottom: 35px;
                 }
 
                 .sidebar-menu {
@@ -176,15 +208,49 @@ export function renderAdminSidebar(activePage) {
                 }
 
                 .sidebar-menu a {
-                    min-height: 42px;
+                    min-height: 44px;
                 }
 
                 .sidebar-logout {
-                    margin-top: 18px;
+                    margin-top: auto;
                 }
 
                 .admin-content {
+                    width: 100%;
                     padding: 20px;
+                }
+
+                .sidebar-toggle {
+                    display: flex;
+                }
+
+                .sidebar-overlay {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(35, 10, 18, 0.4);
+                    opacity: 0;
+                    visibility: hidden;
+                    transition:
+                        opacity 0.3s ease,
+                        visibility 0.3s ease;
+                    z-index: 1000;
+                }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+                body.sidebar-locked {
+                    overflow: hidden;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                #adminSidebar,
+                .sidebar-overlay {
+                    transition: none;
                 }
             }
         `;
@@ -233,6 +299,75 @@ export function renderAdminSidebar(activePage) {
 
         </aside>
     `;
+
+    const adminContent = document.querySelector(".admin-content");
+
+    if (adminContent) {
+        const toggleButton = document.createElement("button");
+
+        toggleButton.className = "sidebar-toggle";
+        toggleButton.type = "button";
+        toggleButton.setAttribute("aria-label", "Buka menu navigasi");
+        toggleButton.setAttribute("aria-expanded", "false");
+        toggleButton.innerHTML = "&#9776;";
+
+        adminContent.prepend(toggleButton);
+
+        const overlay = document.createElement("div");
+
+        overlay.className = "sidebar-overlay";
+        overlay.setAttribute("aria-hidden", "true");
+
+        document.body.appendChild(overlay);
+
+        function closeSidebar() {
+            sidebarContainer.classList.remove("sidebar-open");
+            overlay.classList.remove("show");
+            document.body.classList.remove("sidebar-locked");
+
+            toggleButton.setAttribute("aria-expanded", "false");
+            toggleButton.setAttribute("aria-label", "Buka menu navigasi");
+            toggleButton.innerHTML = "&#9776;";
+        }
+
+        function openSidebar() {
+            sidebarContainer.classList.add("sidebar-open");
+            overlay.classList.add("show");
+            document.body.classList.add("sidebar-locked");
+
+            toggleButton.setAttribute("aria-expanded", "true");
+            toggleButton.setAttribute("aria-label", "Tutup menu navigasi");
+            toggleButton.innerHTML = "&times;";
+        }
+
+        toggleButton.addEventListener("click", () => {
+            if (sidebarContainer.classList.contains("sidebar-open")) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        overlay.addEventListener("click", closeSidebar);
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        });
+
+        sidebarContainer
+            .querySelectorAll(".sidebar-menu a")
+            .forEach((link) => {
+                link.addEventListener("click", closeSidebar);
+            });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 700) {
+                closeSidebar();
+            }
+        });
+    }
 
     document
         .getElementById("sidebarLogout")
