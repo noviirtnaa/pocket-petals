@@ -1109,6 +1109,10 @@ button {
 .sticker--2 {
   right: -14px;
   top: 9%;
+  font-size: 24px;
+  max-width: min(280px, calc(100vw - 32px));
+  overflow: hidden;
+  text-overflow: ellipsis;
   transform: rotate(7deg);
   animation: wobble 5s ease-in-out -1.5s infinite;
 }
@@ -1261,6 +1265,7 @@ button {
 
   .sticker--2 {
     right: -6px;
+    font-size: 20px;
   }
 }
 
@@ -1819,6 +1824,10 @@ button {
   .sticker {
     font-size: 16px;
     padding: 5px 10px;
+  }
+
+  .sticker--2 {
+    font-size: 18px;
   }
 
   .about__inner {

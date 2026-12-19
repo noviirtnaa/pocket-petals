@@ -29,8 +29,15 @@
           <li><a href="catalog.html" class="nav__link">Catalog</a></li>
           <li><a href="#about" class="nav__link">About</a></li>
           <li><a href="#contact" class="nav__link">Contact</a></li>
+          <li id="customerOrdersNavItem" hidden>
+            <a href="my-orders.html" class="nav__link">Riwayat Pesanan</a>
+          </li>
         </ul>
-        <a href="order.html" class="btn btn--primary btn--sm nav__cta">Shop Now</a>
+        <a
+          href="login.html?redirect=index.html"
+          id="authNavLink"
+          class="btn btn--primary btn--sm nav__cta"
+        >Masuk</a>
       </nav>
 
       <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
@@ -62,7 +69,7 @@
           <span class="spark spark--2" aria-hidden="true"></span>
           <span class="spark spark--3" aria-hidden="true"></span>
           <span class="sticker sticker--1" aria-hidden="true">fresh today ✿</span>
-          <span class="sticker sticker--2" aria-hidden="true">for you ♡</span>
+          <span class="sticker sticker--2" id="customerGreeting">for you ♡</span>
         </div>
       </div>
     </section>
@@ -237,7 +244,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
   <script type="module">
-    import { getCurrentUser } from './js/auth.js';
+    import { getCurrentUser, logout } from './js/auth.js';
     const authNavLink = document.getElementById('authNavLink');
     if (authNavLink) {
       const auth = await getCurrentUser();
@@ -246,8 +253,23 @@
           authNavLink.textContent = 'Admin';
           authNavLink.href = 'admin/transaksi.html';
         } else {
-          authNavLink.textContent = 'My Orders';
-          authNavLink.href = 'my-orders.html';
+          const profileName =
+            typeof auth.profile?.full_name === 'string'
+              ? auth.profile.full_name.trim()
+              : '';
+          const metadataName =
+            typeof auth.user.user_metadata?.full_name === 'string'
+              ? auth.user.user_metadata.full_name.trim()
+              : '';
+          const greeting = document.getElementById('customerGreeting');
+          greeting.textContent = `Halo, ${profileName || metadataName || 'Pelanggan'} ♡`;
+          document.getElementById('customerOrdersNavItem').hidden = false;
+          authNavLink.textContent = 'Keluar';
+          authNavLink.href = '#';
+          authNavLink.addEventListener('click', async (event) => {
+            event.preventDefault();
+            await logout();
+          });
         }
       }
     }
