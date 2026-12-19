@@ -1,0 +1,174 @@
+@baseUrl = http://127.0.0.1:8000
+@token = replace-with-supabase-access-token
+@categoryId = replace-with-category-id
+@productId = replace-with-product-id
+@transactionId = replace-with-transaction-id
+@userId = replace-with-user-id
+
+### Public active products (no token)
+GET {{baseUrl}}/api/products
+Accept: application/json
+
+### Admin product list
+GET {{baseUrl}}/api/admin/products
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Admin product detail
+GET {{baseUrl}}/api/admin/products/{{productId}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Create product
+POST {{baseUrl}}/api/admin/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "category_id": "{{categoryId}}",
+  "name": "Helia Test",
+  "flower_type": "Sunflower",
+  "description": "API test",
+  "image_url": "https://example.test/helia.jpg",
+  "mini_min": 33000,
+  "mini_max": 45000,
+  "medium_min": 60000,
+  "medium_max": 85000,
+  "jumbo_min": 100000,
+  "jumbo_max": 149000
+}
+
+### Update product (use full valid product body)
+PATCH {{baseUrl}}/api/admin/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "category_id": "{{categoryId}}",
+  "name": "Helia Test Updated",
+  "flower_type": "Sunflower",
+  "description": "API test update",
+  "image_url": "https://example.test/helia.jpg",
+  "mini_min": 33000,
+  "mini_max": 45000,
+  "medium_min": 60000,
+  "medium_max": 85000,
+  "jumbo_min": 100000,
+  "jumbo_max": 149000
+}
+
+### Delete product
+DELETE {{baseUrl}}/api/admin/products/{{productId}}
+Authorization: Bearer {{token}}
+
+### List categories
+GET {{baseUrl}}/api/categories
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Get category
+GET {{baseUrl}}/api/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Create category
+POST {{baseUrl}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Kategori API Test",
+  "description": "Kategori untuk uji API"
+}
+
+### Update category
+PATCH {{baseUrl}}/api/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Kategori API Test Updated",
+  "description": "Diperbarui lewat API"
+}
+
+### Delete category (must not be used by any product)
+DELETE {{baseUrl}}/api/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Create transaction
+POST {{baseUrl}}/api/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "user_id": "{{userId}}",
+  "order_code": "PP-API-TEST",
+  "product_name": "Helia",
+  "product_size": "Small (S)",
+  "customer_name": "API Test",
+  "recipient_name": "API Test",
+  "order_date": "2026-12-19",
+  "delivery_method": "pickup",
+  "bouquet_color": "Pink",
+  "flower_color": "Yellow",
+  "card_message": "Test",
+  "price": 33000,
+  "status": "menunggu_wa"
+}
+
+### List transactions
+GET {{baseUrl}}/api/transactions
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### List transactions for one user
+GET {{baseUrl}}/api/transactions?user_id={{userId}}
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Update transaction status
+PATCH {{baseUrl}}/api/transactions/{{transactionId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "diproses"
+}
+
+### Failure: empty body is not a JSON object (400)
+POST {{baseUrl}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+
+### Failure: missing token (401)
+GET {{baseUrl}}/api/categories
+Accept: application/json
+
+### Failure: nonexistent category (404)
+GET {{baseUrl}}/api/categories/id-yang-tidak-ada
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Failure: category still used by a product (409)
+DELETE {{baseUrl}}/api/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Failure: invalid image URL (422)
+POST {{baseUrl}}/api/admin/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "category_id": "{{categoryId}}",
+  "name": "Produk Invalid",
+  "flower_type": "Rose",
+  "description": "",
+  "image_url": "bukan-url",
+  "mini_min": 10000,
+  "mini_max": 12000,
+  "medium_min": 15000,
+  "medium_max": 18000,
+  "jumbo_min": 20000,
+  "jumbo_max": 25000
+}
