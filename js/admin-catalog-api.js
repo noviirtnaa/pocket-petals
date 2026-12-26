@@ -102,6 +102,14 @@ export async function uploadProductImage(file) {
     "image/png": "png",
     "image/webp": "webp",
   };
+  if (!file || typeof file.size !== "number" || typeof file.type !== "string") {
+    throw new Error("File foto tidak valid.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Ukuran foto maksimal 5 MB.");
+  }
+
   const extension = extensions[file.type];
 
   if (!extension) {

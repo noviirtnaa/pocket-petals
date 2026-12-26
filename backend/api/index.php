@@ -2,7 +2,25 @@
 
 declare(strict_types=1);
 
-use PocketPetals\Api\JsonResponse;
+$allowedOrigins = [
+    'http://127.0.0.1:5500',
+    'http://127.0.0.1:8080',
+];
+
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if (in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
+
+header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Authorization, Content-Type, apikey');
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'bootstrap.php';
 

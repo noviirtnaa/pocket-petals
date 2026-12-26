@@ -5,10 +5,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign In — Pocket Petals</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
     <link rel="stylesheet" href="style.css" />
+
     <style>
       body {
         background: #fff8f9;
@@ -18,6 +24,7 @@
         min-height: 100vh;
         padding: 20px;
       }
+
       .auth-box {
         width: 100%;
         max-width: 400px;
@@ -27,19 +34,23 @@
         border: 1px solid #f9ccd7;
         box-shadow: 0 8px 24px rgba(122, 28, 51, 0.06);
       }
+
       .auth-box h2 {
         color: #7a1c33;
         margin-bottom: 6px;
         font-family: "Playfair Display", serif;
       }
+
       .auth-box p {
         font-size: 14px;
         color: #666;
         margin-bottom: 20px;
       }
+
       .form-group {
         margin-bottom: 14px;
       }
+
       .form-group label {
         display: block;
         font-size: 13px;
@@ -47,6 +58,7 @@
         color: #7a1c33;
         margin-bottom: 5px;
       }
+
       .form-group input {
         width: 100%;
         padding: 10px 12px;
@@ -55,6 +67,7 @@
         font-family: inherit;
         box-sizing: border-box;
       }
+
       .btn-submit {
         width: 100%;
         padding: 12px;
@@ -66,15 +79,18 @@
         cursor: pointer;
         margin-top: 8px;
       }
+
       .btn-submit:disabled {
         opacity: 0.6;
         cursor: not-allowed;
       }
+
       .switch-text {
         text-align: center;
         margin-top: 16px;
         font-size: 13px;
       }
+
       .switch-text a {
         color: #7a1c33;
         font-weight: 600;
@@ -83,10 +99,16 @@
       }
     </style>
   </head>
+
   <body>
     <div class="auth-box">
       <div style="margin-bottom: 14px; font-size: 13px">
-        <a href="index.html" style="color: #7a1c33; font-weight: 600; text-decoration: none">← Back to Home</a>
+        <a
+          href="index.html"
+          style="color: #7a1c33; font-weight: 600; text-decoration: none"
+        >
+          ← Back to Home
+        </a>
       </div>
 
       <h2 id="title">Sign In</h2>
@@ -95,20 +117,37 @@
       <form id="authForm">
         <div class="form-group" id="nameField" style="display: none">
           <label>Full Name</label>
-          <input type="text" id="fullName" placeholder="Your full name" />
+          <input
+            type="text"
+            id="fullName"
+            placeholder="Your full name"
+          />
         </div>
 
         <div class="form-group">
           <label>Email</label>
-          <input type="email" id="email" required placeholder="name@email.com" />
+          <input
+            type="email"
+            id="email"
+            required
+            placeholder="name@email.com"
+          />
         </div>
 
         <div class="form-group">
           <label>Password</label>
-          <input type="password" id="password" required minlength="6" placeholder="At least 6 characters" />
+          <input
+            type="password"
+            id="password"
+            required
+            minlength="6"
+            placeholder="At least 6 characters"
+          />
         </div>
 
-        <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Sign In
+        </button>
       </form>
 
       <div class="switch-text">
@@ -123,7 +162,33 @@
       let isRegister = false;
 
       const params = new URLSearchParams(window.location.search);
-      const redirectTarget = params.get("redirect") || "catalog.html";
+
+      function getSafeRedirectTarget(value) {
+        if (!value) return "catalog.html";
+
+        try {
+          const target = new URL(value, window.location.href);
+
+          if (target.origin !== window.location.origin) {
+            return "catalog.html";
+          }
+
+          if (
+            target.pathname.includes("/admin/") ||
+            target.pathname.endsWith("/admin")
+          ) {
+            return "catalog.html";
+          }
+
+          return target.pathname + target.search + target.hash;
+        } catch {
+          return "catalog.html";
+        }
+      }
+
+      const redirectTarget = getSafeRedirectTarget(
+        params.get("redirect")
+      );
 
       const title = document.getElementById("title");
       const subtitle = document.getElementById("subtitle");
@@ -132,11 +197,15 @@
       const submitBtn = document.getElementById("submitBtn");
       const switchPrompt = document.getElementById("switchPrompt");
       const switchBtn = document.getElementById("switchBtn");
+      const authForm = document.getElementById("authForm");
 
       switchBtn.addEventListener("click", () => {
         isRegister = !isRegister;
 
-        title.textContent = isRegister ? "Create Account" : "Sign In";
+        title.textContent = isRegister
+          ? "Create Account"
+          : "Sign In";
+
         subtitle.textContent = isRegister
           ? "Create an account to start ordering bouquets"
           : "Sign in to your Pocket Petals account";
@@ -144,7 +213,9 @@
         nameField.style.display = isRegister ? "block" : "none";
         fullNameInput.required = isRegister;
 
-        submitBtn.textContent = isRegister ? "Sign Up" : "Sign In";
+        submitBtn.textContent = isRegister
+          ? "Sign Up"
+          : "Sign In";
 
         switchPrompt.textContent = isRegister
           ? "Already have an account?"
@@ -155,63 +226,95 @@
           : "Sign up here";
       });
 
-      document.getElementById("authForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
+      authForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (submitBtn.disabled) return;
+
         submitBtn.disabled = true;
 
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
+        try {
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value;
 
-        if (isRegister) {
-          const fullName = fullNameInput.value.trim();
+          if (isRegister) {
+            const fullName = fullNameInput.value.trim();
 
-          const { error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { full_name: fullName },
-            },
-          });
+            if (!fullName) {
+              alert("Nama lengkap wajib diisi.");
+              return;
+            }
 
-          if (error) {
-            alert("Registration failed: " + error.message);
-            submitBtn.disabled = false;
+            const { error } = await supabase.auth.signUp({
+              email,
+              password,
+              options: {
+                data: {
+                  full_name: fullName,
+                },
+              },
+            });
+
+            if (error) {
+              alert("Registration failed: " + error.message);
+              return;
+            }
+
+            alert("Registration successful! Please sign in.");
+
+            switchBtn.click();
             return;
           }
 
-          alert("Registration successful! Please sign in.");
-          switchBtn.click();
-          submitBtn.disabled = false;
-        } else {
-          const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-          });
+          const { data, error } =
+            await supabase.auth.signInWithPassword({
+              email,
+              password,
+            });
 
           if (error) {
             alert("Sign in failed: " + error.message);
-            submitBtn.disabled = false;
             return;
           }
 
-          const { data: profile, error: profileError } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", data.user.id)
-            .single();
+          const { data: profile, error: profileError } =
+            await supabase
+              .from("profiles")
+              .select("id, role")
+              .eq("id", data.user.id)
+              .single();
 
           if (profileError || !profile) {
-            alert("Gagal memeriksa role akun. Silakan coba lagi.");
+            alert(
+              "Gagal memeriksa profil akun. Silakan coba lagi."
+            );
+
             await supabase.auth.signOut();
-            submitBtn.disabled = false;
             return;
           }
 
           if (profile.role === "admin") {
             window.location.href = "admin/dashboard.html";
-          } else {
-            window.location.href = redirectTarget;
+            return;
           }
+
+          if (profile.role === "customer") {
+            window.location.href = redirectTarget;
+            return;
+          }
+
+          alert(
+            "Akses ditolak. Role akun tidak valid. Silakan hubungi administrator."
+          );
+
+          await supabase.auth.signOut();
+        } catch (error) {
+          console.error("Authentication error:", error);
+          alert(
+            "Terjadi kesalahan saat memproses akun. Silakan coba lagi."
+          );
+        } finally {
+          submitBtn.disabled = false;
         }
       });
     </script>

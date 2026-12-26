@@ -20,6 +20,11 @@ hosting lain, konfigurasikan URL rewrite yang setara. API meneruskan access toke
 pengguna ke Supabase; jangan mengirim service-role key sebagai anon key atau
 sebagai access token.
 
+Route admin memverifikasi token melalui Supabase Auth dan membaca role pengguna
+dari `profiles` sebelum menjalankan operasi admin. Frontend yang mengakses
+Supabase langsung tetap dilindungi oleh RLS; policy dan batas bucket disiapkan
+di `database/migrations/005_stage5_security.sql`.
+
 ## Autentikasi dan format respons
 
 Semua endpoint kecuali `GET /api/products` memerlukan:
@@ -48,12 +53,25 @@ disertakan dan tidak kosong, harus berupa URL valid.
 | --- | --- | --- |
 | 400 | `invalid_json` | Body bukan JSON object valid |
 | 401 | `unauthorized` | Token tidak ada, tidak valid, atau tidak diizinkan |
+| 403 | `forbidden` | Pengguna terautentikasi tidak memiliki role admin |
 | 404 | `not_found` | Route atau record tidak ditemukan |
 | 405 | `method_not_allowed` | Method tidak didukung; respons menyertakan `Allow` |
 | 409 | `conflict` | Kategori masih dipakai produk |
 | 422 | `validation_failed` | Validasi model atau request gagal |
 | 500 | `internal_error` / `configuration_error` | Kesalahan internal atau konfigurasi |
 | 502 | `upstream_unavailable` | Supabase tidak dapat dihubungi |
+
+## Storage foto produk
+
+Migration `005_stage5_security.sql` mengatur bucket `product-images` tetap
+publik untuk pembacaan katalog, membatasi ukuran ke 5 MiB, dan mengizinkan MIME
+`image/jpeg`, `image/png`, serta `image/webp`. Upload dan delete dibatasi ke
+role admin melalui RLS Storage. Migration gagal jika bucket belum dibuat atau
+masih privat; periksa objek yang sudah ada dan atur bucket menjadi publik secara
+manual hanya jika seluruh isinya memang boleh dibaca publik. Migration tidak
+mengubah status publik secara otomatis. Pastikan role admin diberikan hanya
+melalui jalur tepercaya, bukan dari browser, dan jangan menambahkan policy
+upload/update/delete publik.
 
 ## Endpoint
 

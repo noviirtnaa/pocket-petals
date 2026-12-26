@@ -6,6 +6,7 @@ use PocketPetals\Api\Controllers\CategoryController;
 use PocketPetals\Api\Controllers\ProductController;
 use PocketPetals\Api\Controllers\TransactionController;
 use PocketPetals\Api\Router;
+use PocketPetals\Backend\Contracts\AuthorizationServiceInterface;
 use PocketPetals\Backend\Contracts\CategoryRepositoryInterface;
 use PocketPetals\Backend\Contracts\ProductRepositoryInterface;
 use PocketPetals\Backend\Contracts\TransactionRepositoryInterface;
@@ -171,6 +172,31 @@ final class ApiTestTransactionRepository implements TransactionRepositoryInterfa
     }
 }
 
+final class ApiTestAuthorizationService implements AuthorizationServiceInterface
+{
+    public ?string $role = 'admin';
+    public ?string $failure = null;
+    public ?string $userId = 'user-1';
+
+    public function getUserId(string $accessToken): ?string
+    {
+        if ($this->failure !== null) {
+            throw new RuntimeException($this->failure);
+        }
+
+        return $this->userId;
+    }
+
+    public function getRole(string $accessToken): ?string
+    {
+        if ($this->failure !== null) {
+            throw new RuntimeException($this->failure);
+        }
+
+        return $this->role;
+    }
+}
+
 function apiAssertSame(mixed $expected, mixed $actual, string $message): void
 {
     if ($expected !== $actual) {
@@ -196,10 +222,12 @@ function apiRequest(
 $productRepository = new ApiTestProductRepository();
 $categoryRepository = new ApiTestCategoryRepository();
 $transactionRepository = new ApiTestTransactionRepository();
+$authorization = new ApiTestAuthorizationService();
 $router = new Router(
     new ProductController(new ProductService($productRepository)),
     new CategoryController(new CategoryService($categoryRepository)),
-    new TransactionController(new TransactionService($transactionRepository))
+    new TransactionController(new TransactionService($transactionRepository)),
+    $authorization
 );
 
 $productInput = [
@@ -234,6 +262,24 @@ $transactionInput = [
 
 apiAssertSame(200, apiRequest($router, 'GET', '/api/products', withToken: false)->statusCode, 'Public products route failed.');
 apiAssertSame(401, apiRequest($router, 'GET', '/api/admin/products', withToken: false)->statusCode, 'Admin products accepted a missing token.');
+$authorization->role = 'customer';
+$productsBeforeAdminAttempt = count($productRepository->products);
+apiAssertSame(403, apiRequest($router, 'POST', '/api/admin/products', $productInput)->statusCode, 'Customer was allowed to create an admin product.');
+apiAssertSame($productsBeforeAdminAttempt, count($productRepository->products), 'Rejected customer request changed products.');
+apiAssertSame(403, apiRequest($router, 'POST', '/api/categories', $categoryInput)->statusCode, 'Customer was allowed to create a category.');
+apiAssertSame(200, apiRequest($router, 'GET', '/api/categories')->statusCode, 'Customer could not read public categories.');
+apiAssertSame(403, apiRequest($router, 'PATCH', '/api/categories/category-1', ['name' => 'Blocked'])->statusCode, 'Customer was allowed to update a category.');
+apiAssertSame(403, apiRequest($router, 'GET', '/api/transactions')->statusCode, 'Customer was allowed to list all transactions.');
+apiAssertSame(200, apiRequest($router, 'GET', '/api/transactions?user_id=user-1')->statusCode, 'Customer could not read own transactions.');
+apiAssertSame(403, apiRequest($router, 'GET', '/api/transactions?user_id=user-2')->statusCode, 'Customer was allowed to request another user transactions.');
+apiAssertSame(403, apiRequest($router, 'PATCH', '/api/transactions/1/status', ['status' => 'diproses'])->statusCode, 'Customer was allowed to update transaction status.');
+$authorization->role = null;
+apiAssertSame(401, apiRequest($router, 'GET', '/api/admin/products')->statusCode, 'Invalid user identity was accepted for admin products.');
+$authorization->role = 'admin';
+$authorization->failure = 'Could not connect to Supabase Auth.';
+apiAssertSame(502, apiRequest($router, 'GET', '/api/admin/products')->statusCode, 'Authorization provider outage did not return 502.');
+$authorization->failure = null;
+$authorization->role = 'admin';
 apiAssertSame(200, apiRequest($router, 'GET', '/api/admin/products')->statusCode, 'Admin product list failed.');
 apiAssertSame(201, apiRequest($router, 'POST', '/api/admin/products', $productInput)->statusCode, 'Product create failed.');
 apiAssertSame(200, apiRequest($router, 'GET', '/api/admin/products/product-1')->statusCode, 'Product detail failed.');

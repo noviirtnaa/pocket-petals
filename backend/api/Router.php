@@ -7,6 +7,7 @@ namespace PocketPetals\Api;
 use DomainException;
 use InvalidArgumentException;
 use JsonException;
+use PocketPetals\Backend\Contracts\AuthorizationServiceInterface;
 use RuntimeException;
 use Throwable;
 use UnexpectedValueException;
@@ -16,7 +17,8 @@ final class Router
     public function __construct(
         private readonly Controllers\ProductController $products,
         private readonly Controllers\CategoryController $categories,
-        private readonly Controllers\TransactionController $transactions
+        private readonly Controllers\TransactionController $transactions,
+        private readonly AuthorizationServiceInterface $authorization
     ) {
     }
 
@@ -50,6 +52,12 @@ final class Router
             );
         }
 
+        $query = [];
+        $queryString = parse_url($requestUri, PHP_URL_QUERY);
+        if (is_string($queryString)) {
+            parse_str($queryString, $query);
+        }
+
         $isPublicProductsRoute = $path === '/api/products' && $method === 'GET';
         $accessToken = null;
         if (!$isPublicProductsRoute) {
@@ -59,6 +67,81 @@ final class Router
                     'unauthorized',
                     'Access token Bearer diperlukan.',
                     401
+                );
+            }
+        }
+
+        if ($this->requiresAdminRole($path, $method, $query)) {
+            try {
+                $role = $this->authorization->getRole($accessToken ?? '');
+            } catch (RuntimeException $exception) {
+                if (preg_match('/HTTP (?:401|403)\b/', $exception->getMessage()) === 1) {
+                    return JsonResponse::error(
+                        'unauthorized',
+                        'Access token tidak valid atau tidak memiliki izin.',
+                        401
+                    );
+                }
+
+                return JsonResponse::error(
+                    'upstream_unavailable',
+                    'Layanan Supabase tidak dapat memverifikasi role pengguna.',
+                    502
+                );
+            }
+
+            if ($role === null) {
+                return JsonResponse::error(
+                    'unauthorized',
+                    'Access token tidak valid atau profil pengguna tidak tersedia.',
+                    401
+                );
+            }
+
+            if ($role !== 'admin') {
+                return JsonResponse::error(
+                    'forbidden',
+                    'Operasi ini hanya dapat dilakukan oleh admin.',
+                    403
+                );
+            }
+        }
+
+        if ($path === '/api/transactions'
+            && $method === 'GET'
+            && isset($query['user_id'])
+        ) {
+            try {
+                $userId = $this->authorization->getUserId($accessToken ?? '');
+            } catch (RuntimeException $exception) {
+                if (preg_match('/HTTP (?:401|403)\b/', $exception->getMessage()) === 1) {
+                    return JsonResponse::error(
+                        'unauthorized',
+                        'Access token tidak valid atau tidak memiliki izin.',
+                        401
+                    );
+                }
+
+                return JsonResponse::error(
+                    'upstream_unavailable',
+                    'Layanan Supabase tidak dapat memverifikasi identitas pengguna.',
+                    502
+                );
+            }
+
+            if ($userId === null) {
+                return JsonResponse::error(
+                    'unauthorized',
+                    'Access token tidak valid.',
+                    401
+                );
+            }
+
+            if (!is_string($query['user_id']) || $query['user_id'] !== $userId) {
+                return JsonResponse::error(
+                    'forbidden',
+                    'Transaksi hanya dapat dibaca oleh pemiliknya.',
+                    403
                 );
             }
         }
@@ -83,12 +166,6 @@ final class Router
                 );
             }
             $body = get_object_vars($decoded);
-        }
-
-        $query = [];
-        $queryString = parse_url($requestUri, PHP_URL_QUERY);
-        if (is_string($queryString)) {
-            parse_str($queryString, $query);
         }
 
         try {
@@ -142,6 +219,29 @@ final class Router
                 500
             );
         }
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     */
+    private function requiresAdminRole(string $path, string $method, array $query): bool
+    {
+        if (str_starts_with($path, '/api/admin/products')) {
+            return true;
+        }
+
+        if ($path === '/api/categories'
+            || preg_match('#^/api/categories/[^/]+$#', $path) === 1
+        ) {
+            return $method !== 'GET';
+        }
+
+        if ($path === '/api/transactions' && $method === 'GET') {
+            return !isset($query['user_id']);
+        }
+
+        return $method === 'PATCH'
+            && preg_match('#^/api/transactions/[^/]+/status$#', $path) === 1;
     }
 
     /**

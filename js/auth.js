@@ -2,19 +2,40 @@
 import { supabase } from "./supabase.js";
 
 export async function getCurrentUser() {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
+  try {
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
-  if (!session) return null;
+    if (sessionError || !session) {
+      return null;
+    }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", session.user.id)
-    .single();
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, full_name, role")
+      .eq("id", session.user.id)
+      .single();
 
-  return { user: session.user, profile };
+    if (profileError || !profile) {
+      console.error("Gagal mengambil profil pengguna:", profileError);
+      return null;
+    }
+
+    if (!["admin", "customer"].includes(profile.role)) {
+      console.error("Role pengguna tidak valid.");
+      return null;
+    }
+
+    return {
+      user: session.user,
+      profile,
+    };
+  } catch (error) {
+    console.error("Terjadi kesalahan saat memeriksa pengguna:", error);
+    return null;
+  }
 }
 
 export async function requireAuth(redirectBackUrl = "index.html") {
@@ -33,7 +54,7 @@ export async function requireAuth(redirectBackUrl = "index.html") {
 export async function requireAdmin() {
   const auth = await getCurrentUser();
 
-  if (!auth || auth.profile?.role !== "admin") {
+  if (!auth || auth.profile.role !== "admin") {
     alert("Akses ditolak! Halaman ini khusus Admin.");
 
     const prefix = window.location.pathname.includes("/admin/") ? "../" : "";
@@ -50,15 +71,21 @@ export async function redirectLoggedInUser() {
 
   if (!auth) return;
 
-  if (auth.profile?.role === "admin") {
+  if (auth.profile.role === "admin") {
     window.location.href = "admin/dashboard.html";
-  } else {
+  } else if (auth.profile.role === "customer") {
     window.location.href = "index.html";
   }
 }
 
 export async function logout() {
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    console.error("Gagal logout:", error);
+    alert("Gagal keluar dari akun. Silakan coba lagi.");
+    return;
+  }
 
   const prefix = window.location.pathname.includes("/admin/") ? "../" : "";
 

@@ -6,12 +6,14 @@ use PocketPetals\Api\Controllers\CategoryController;
 use PocketPetals\Api\Controllers\ProductController;
 use PocketPetals\Api\Controllers\TransactionController;
 use PocketPetals\Api\Router;
+use PocketPetals\Backend\Infrastructure\SupabaseAuthClient;
 use PocketPetals\Backend\Infrastructure\SupabaseRestClient;
 use PocketPetals\Backend\Repositories\SupabaseCategoryRepository;
 use PocketPetals\Backend\Repositories\SupabaseProductRepository;
 use PocketPetals\Backend\Repositories\SupabaseTransactionRepository;
 use PocketPetals\Backend\Services\CategoryService;
 use PocketPetals\Backend\Services\ProductService;
+use PocketPetals\Backend\Services\SupabaseAuthorizationService;
 use PocketPetals\Backend\Services\TransactionService;
 $apiDirectory = __DIR__;
 $backendSourceDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'src';
@@ -52,10 +54,15 @@ function createPocketPetalsApiRouter(): Router
     }
 
     $client = new SupabaseRestClient($supabaseUrl, $supabaseKey);
+    $authorization = new SupabaseAuthorizationService(
+        new SupabaseAuthClient($supabaseUrl, $supabaseKey),
+        $client
+    );
 
     return new Router(
         new ProductController(new ProductService(new SupabaseProductRepository($client))),
         new CategoryController(new CategoryService(new SupabaseCategoryRepository($client))),
-        new TransactionController(new TransactionService(new SupabaseTransactionRepository($client)))
+        new TransactionController(new TransactionService(new SupabaseTransactionRepository($client))),
+        $authorization
     );
 }
